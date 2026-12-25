@@ -7,7 +7,7 @@
 export const AREA_1 = 0x50000;
 export const AREA_1_SPACE = 0x40000;
 export const AREA_2 = 0xD8000;
-export const WINDOW_END = 0x400000; // up to the receive log (OpenDMR rx_log.h RX_LOG_WINDOW_BASE); the window is 9 MB
+export const WINDOW_END = 0x300000; // end of the data flash window the CPS writes (DMR IDs near its top)
 export const HEADER = 12;
 // The radio shows 31 characters at most (OpenDMR last_heard.h LAST_HEARD_TEXT_SIZE 32): no longer choices
 export const TEXT_LENGTHS = [8, 12, 16, 20, 24, 31];
@@ -23,6 +23,7 @@ const CODE = new Map([...DECOMPRESS].map((c, i) => [c, i]));
 import {COUNTRY_OF_CODE} from './countries.js';
 
 export const RADIOID_CSV = 'https://radioid.net/static/user.csv';
+export const RADIOID_NXDN_CSV = 'https://radioid.net/static/nxdn.csv'; // the NXDN IDs, the same columns
 
 export const compressSize = (n) => (Math.floor(n / 4) * 3) + (n % 4);
 export const recordLength = (textLength) => 3 + compressSize(textLength);

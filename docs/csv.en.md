@@ -15,7 +15,7 @@ is in the last columns of Channels.csv and in more Channel Type values.
 | Channels.csv | the channels, a row each |
 | Zones.csv | zones: Zone Name, then Channel1 … Channel80 the channel names |
 | Contacts.csv | contacts: Contact Name, ID, ID Type, TS Override |
-| TG_Lists.csv | TG lists: TG List Name, then Contact1 … Contact32 the contact names |
+| TG_Lists.csv | TG lists: TG List Name, then Contact1 … Contact32 the contact names (up to Contact64 for a longer list: the radio keeps 64) |
 | APRS.csv | APRS configurations |
 
 The files are UTF-8 (with a BOM, so Excel shows Chinese right), comma separated.
@@ -50,7 +50,7 @@ The first 28 are the OpenGD77 ones, the last 4 OpenDMR's.
 | --- | --- |
 | Channel Number | 1 – 1024 (Replace only) |
 | Channel Name | 16 bytes at most (a Chinese character takes 2); characters without a GB2312 code show as ? |
-| Channel Type | `Analogue` (FM), `Digital` (DMR); OpenDMR also `AM`, `USB`, `LSB`, `P25`, `NXDN`, `M17`, `YSF`, `D-STAR` |
+| Channel Type | `Analogue` (FM), `Digital` (DMR); OpenDMR also `AM`, `USB`, `LSB`, `P25`, `NXDN`, `M17`, `YSF`, `D-STAR`, `TETRA` (receive only) |
 | Rx Frequency | MHz, `439.46250` |
 | Tx Frequency | MHz; empty: the Rx frequency |
 | Bandwidth (kHz) | `12.5` or `25` (analogue) |

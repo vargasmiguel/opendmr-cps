@@ -1,5 +1,56 @@
 # Changelog / 版本记录
 
+## 0.15.0 (2026-12-23)
+
+Goes with OpenDMR 0.13.0. 配合 OpenDMR 0.13.0。
+
+- **TETRA channels**: mode TETRA (receive only) on the Channels page and in CSV import / export (Channel Type
+  `TETRA`); a TETRA channel needs no transmit frequency ([#103](https://github.com/va3bpf/opendmr-cps/pull/103),
+  OpenDMR [#669](https://github.com/va3bpf/OpenDMR/issues/669)).
+  **TETRA 信道**：信道页和 CSV 导入 / 导出（信道类型 `TETRA`）支持 TETRA 模式（只收）；TETRA 信道不需要发射频率。
+- The new Chinese font file (`cjk.bin` from [opendmr-languages](https://github.com/va3bpf/opendmr-languages), with
+  20 px characters) is written on the Languages page as before; update the firmware to 0.13.0 first.
+  新的中文字库（[opendmr-languages](https://github.com/va3bpf/opendmr-languages) 里的 `cjk.bin`，加了 20 号字）照常在
+  「语言」页写入；请先把固件升级到 0.13.0。
+
+## 0.14.6 (2026-12-22)
+
+Goes with OpenDMR 0.12.10. 配合 OpenDMR 0.12.10。
+
+- The DMR ID database now ends at 0x300000.
+  DMR ID 数据库现在到 0x300000 为止。
+- Messages: APRS text messages (sent and received over FM) are shown with the others
+  ([#99](https://github.com/va3bpf/opendmr-cps/pull/99), OpenDMR [#663](https://github.com/va3bpf/OpenDMR/issues/663)).
+  短信：经 FM 收发的 APRS 短信和其他短信一起显示。
+- Satellites: a **Digital mode** (DMR, P25, D-STAR or C4FM) for a satellite's voice frequencies, for its digital
+  voice days ([#98](https://github.com/va3bpf/opendmr-cps/pull/98), OpenDMR [#388](https://github.com/va3bpf/OpenDMR/issues/388)).
+  卫星：给卫星的话音频率设 **数字模式**（DMR、P25、D-STAR 或 C4FM），用于它的数字话音日。
+- VFO step **8.33 kHz** ([#97](https://github.com/va3bpf/opendmr-cps/pull/97), OpenDMR [#636](https://github.com/va3bpf/OpenDMR/issues/636)).
+  VFO 步进 **8.33 kHz**。
+- Receive-only bands as the firmware has them ([#96](https://github.com/va3bpf/opendmr-cps/pull/96), OpenDMR [#629](https://github.com/va3bpf/OpenDMR/issues/629)).
+  只收频段和固件一致。
+
+## 0.14.5 (2026-12-20)
+
+Goes with OpenDMR 0.12.9. 配合 OpenDMR 0.12.9。
+
+- Zones: up to 80 channels a zone also in a codeplug read in the stock format, which kept 16
+  ([#87](https://github.com/va3bpf/opendmr-cps/pull/87), [#86](https://github.com/va3bpf/opendmr-cps/issues/86)).
+  The zones are now always stored with 80 channels a zone.
+  区域：原厂格式读进来的 codeplug 也能放 80 个信道（以前只能 16 个），区域一律按每区 80 个信道存。
+- Channels: NXDN **Rate**, NXDN48 or NXDN96; NXDN96 transmits with firmware 0.12.9
+  ([#90](https://github.com/va3bpf/opendmr-cps/pull/90), [#91](https://github.com/va3bpf/opendmr-cps/pull/91), OpenDMR [#372](https://github.com/va3bpf/OpenDMR/issues/372)).
+  信道：NXDN **速率**，NXDN48 或 NXDN96；固件 0.12.9 起 NXDN96 也能发射。
+- Channels: YSF **Voice**, DN (default) or VW (full rate)
+  ([#92](https://github.com/va3bpf/opendmr-cps/pull/92), OpenDMR [#310](https://github.com/va3bpf/OpenDMR/issues/310)).
+  信道：YSF **语音**，DN（默认）或 VW（全速率）。
+- DMR IDs: optional **NXDN IDs** (RadioID's nxdn.csv) written with the DMR IDs, for NXDN callers' names with firmware
+  0.12.9 ([#93](https://github.com/va3bpf/opendmr-cps/pull/93), OpenDMR [#401](https://github.com/va3bpf/OpenDMR/issues/401)).
+  DMR ID：可选的 **NXDN ID**（RadioID 的 nxdn.csv）和 DMR ID 一起写入，固件 0.12.9 起 NXDN 主叫显示名字。
+- Settings: **DMR mic** is now **Digital mic**, the mic gain of every digital mode
+  ([#89](https://github.com/va3bpf/opendmr-cps/pull/89), OpenDMR [#607](https://github.com/va3bpf/OpenDMR/issues/607)).
+  设置：**DMR 话筒** 改名 **数字话筒**，是所有数字模式的话筒增益。
+
 ## 0.14.4 (2026-12-09)
 
 Goes with OpenDMR 0.12.3. 配合 OpenDMR 0.12.3。

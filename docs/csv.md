@@ -14,7 +14,7 @@
 | Channels.csv | 信道，一行一个 |
 | Zones.csv | 区域：Zone Name，然后 Channel1 … Channel80 是信道名称 |
 | Contacts.csv | 联系人：Contact Name, ID, ID Type, TS Override |
-| TG_Lists.csv | TG 列表：TG List Name，然后 Contact1 … Contact32 是联系人名称 |
+| TG_Lists.csv | TG 列表：TG List Name，然后 Contact1 … Contact32 是联系人名称（列表更长时到 Contact64：电台最多 64 个） |
 | APRS.csv | APRS 配置 |
 
 文件是 UTF-8（带 BOM，Excel 打开中文不乱码），逗号分隔。
@@ -45,7 +45,7 @@
 | --- | --- |
 | Channel Number | 1 – 1024（只在「替换」时用） |
 | Channel Name | 最多 16 字节（汉字算 2 个），GB2312 里没有的字显示成 ? |
-| Channel Type | `Analogue`（FM）、`Digital`（DMR）；OpenDMR 另有 `AM`、`USB`、`LSB`、`P25`、`NXDN`、`M17`、`YSF`、`D-STAR` |
+| Channel Type | `Analogue`（FM）、`Digital`（DMR）；OpenDMR 另有 `AM`、`USB`、`LSB`、`P25`、`NXDN`、`M17`、`YSF`、`D-STAR`、`TETRA`（仅接收） |
 | Rx Frequency | MHz，如 `439.46250` |
 | Tx Frequency | MHz；空 = 和接收一样 |
 | Bandwidth (kHz) | `12.5` 或 `25`（模拟信道） |

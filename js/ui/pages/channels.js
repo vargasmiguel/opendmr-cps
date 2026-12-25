@@ -6,8 +6,18 @@ import {t} from '../../i18n.js';
 import {button, check, el, field, iconButton, intRange, mhz, nameInput, pageHead, parseMhz, searchBox, select,
     valueInput} from '../dom.js';
 import {parseDegrees, showDegrees} from './aprs.js';
+import * as DL from '../../codeplug/dstar_lists.js';
 import {app, counts} from '../state.js';
 
+
+// A D-STAR channel's repeater (OpenDMR #592): the D-STAR settings' (General), or a place of the D-STAR repeaters list
+function dstarRepeaterOptions() {
+    const d = app.codeplug.dstar;
+    const settings = (d.repeater && d.module) ? `${d.repeater} ${d.module}` : '—';
+    return [[0, `${t('dstarSettingsRepeater')} (${settings})`],
+        ...app.codeplug.dstarRepeaters.map((r, i) => [i + 1, r]).filter(([, r]) => DL.repeaterUsable(r))
+            .map(([n, r]) => [n, `${n}: ${r.call} ${r.module}`])];
+}
 function contactName(index) {
     const c = app.codeplug.contacts.find((x) => x.index === index);
     return c ? c.name : '';
@@ -81,9 +91,15 @@ function channelEditor(ch, opts) {
                 m17 ? field(t('m17Dst'), el('span', {class: 'dim'}, t('m17DstAll')), {help: 'helpM17Dst'}) : null,
                 nxdn ? field(t('ran'), select([...Array(NXDN_RAN_MAX + 1).keys()].map((i) => [i, i === 0 ? `0 (${t('ranAny')})` : i]),
                     ch.ran, (v) => set('ran')(+v)), {help: 'helpRan'}) : null,
+                nxdn ? field(t('nxdnRate'), select([[0, t('nxdn48')], [1, t('nxdn96')]], ch.nxdn96 ? 1 : 0,
+                    (v) => set('nxdn96')(v === '1')), {help: 'helpNxdnRate'}) : null,
                 ysf ? field(t('dgid'), valueInput(ch.dgid, set('dgid'), intRange(0, YSF_DGID_MAX)),
                     {help: 'helpDgid'}) : null,
+                ysf ? field(t('ysfVoice'), select([[0, t('ysfDn')], [1, t('ysfVw')]], ch.ysfVw ? 1 : 0,
+                    (v) => set('ysfVw')(v === '1')), {help: 'helpYsfVoice'}) : null,
                 dstar ? check(t('dstarViaRepeater'), ch.dstarRepeater, set('dstarRepeater'), 'helpDstarViaRepeater') : null,
+                dstar ? field(t('dstarChannelRepeater'), select(dstarRepeaterOptions(), ch.dstarRepeaterNumber || 0,
+                    (v) => set('dstarRepeaterNumber')(+v)), {help: 'helpDstarChannelRepeater'}) : null,
                 (nxdn || m17 || ysf || dstar) ? null : p25 ? field(t('nac'), valueInput(ch.nac, set('nac'), (s) => {
                     const hex = s.trim().split(/\s/)[0];
                     const v = /^[0-9a-fA-F]{1,3}$/.test(hex) ? parseInt(hex, 16) : NaN;
@@ -105,7 +121,7 @@ function channelEditor(ch, opts) {
                     {help: 'helpTaTx'}),
             )),
             el('div', {class: 'section'}, el('h4', {}, t('secOther')), el('div', {class: 'fields'},
-                field(t('step'), select(STEPS_HZ.map((s) => [s, (s / 1000) + ' kHz']), ch.step, (v) => set('step')(+v))),
+                field(t('step'), select(STEPS_HZ.map((s) => [s, ((s === 8333) ? '8.33' : (s / 1000)) + ' kHz']), ch.step, (v) => set('step')(+v))),
                 el('div'),
                 check(t('beep'), ch.beep, set('beep')),
                 check(t('eco'), ch.eco, set('eco')),
@@ -237,7 +253,9 @@ export function viewChannels(main) {
         }
         if (ch.mode === 'D-STAR') {
             const d = app.codeplug.dstar;
-            return ch.dstarRepeater ? `RPT ${d.repeater || '?'} ${d.module || '?'}` : 'DIRECT';
+            const r = app.codeplug.dstarRepeaters[(ch.dstarRepeaterNumber || 0) - 1];
+            return !ch.dstarRepeater ? 'DIRECT' : DL.repeaterUsable(r) ? `RPT ${r.call} ${r.module}` :
+                `RPT ${d.repeater || '?'} ${d.module || '?'}`;
         }
         return [ch.rxTone, ch.txTone].some((x) => x) ? `${ch.rxTone || '—'} / ${ch.txTone || '—'}` : '';
     }
@@ -261,6 +279,8 @@ export function viewChannels(main) {
         el('td', {},
             ch.rxOnly ? el('span', {class: 'tag'}, t('rxOnly')) : null,
             (ch.mode === 'P25' && ch.p25Trunk) ? el('span', {class: 'tag'}, t('p25Trunk')) : null,
+            (ch.mode === 'NXDN' && ch.nxdn96) ? el('span', {class: 'tag'}, 'NXDN96') : null,
+            (ch.mode === 'YSF' && ch.ysfVw) ? el('span', {class: 'tag'}, 'VW') : null,
             (ch.mode === 'FM' && ch.wide) ? el('span', {class: 'tag'}, '25k') : null));
         ch.row = tr;
         return tr;

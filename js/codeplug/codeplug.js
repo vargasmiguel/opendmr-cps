@@ -10,15 +10,19 @@ import {RadioSettings} from './settings.js';
 import * as SAT from './satellites.js';
 import * as TH from './themes.js';
 import * as BOOT from './boot_image.js';
+import * as UT from './user_tones.js';
+import * as DL from './dstar_lists.js';
+import * as TG from './tg_more.js';
 
-export const MODES = ['FM', 'DMR', 'P25', 'NXDN', 'M17', 'YSF', 'D-STAR', 'AM', 'USB', 'LSB'];
-export const DIGITAL_MODES = ['DMR', 'P25', 'NXDN', 'M17', 'YSF', 'D-STAR'];
-const OPENDMR_MODE_TAG = 0xA0;       // codeplug.c: byte 37, 0xA1 AM, 0xA2 USB, 0xA3 LSB; 0xA4 P25, 0xA5 NXDN, 0xA6 M17, 0xA7 YSF, 0xA8 D-STAR (byte 24 digital)
+export const MODES = ['FM', 'DMR', 'P25', 'NXDN', 'M17', 'YSF', 'D-STAR', 'TETRA', 'AM', 'USB', 'LSB'];
+export const DIGITAL_MODES = ['DMR', 'P25', 'NXDN', 'M17', 'YSF', 'D-STAR', 'TETRA'];
+const OPENDMR_MODE_TAG = 0xA0;       // codeplug.c: byte 37, 0xA1 AM, 0xA2 USB, 0xA3 LSB; 0xA4 P25, 0xA5 NXDN, 0xA6 M17, 0xA7 YSF, 0xA8 D-STAR, 0xA9 TETRA (byte 24 digital)
 const OPENDMR_MODE_P25 = 0xA4;
 const OPENDMR_MODE_NXDN = 0xA5;
 const OPENDMR_MODE_M17 = 0xA6;
 const OPENDMR_MODE_YSF = 0xA7;
 const OPENDMR_MODE_DSTAR = 0xA8;
+const OPENDMR_MODE_TETRA = 0xA9; // receive only: the radio never transmits on it
 // NXDN's RAN (codeplug.h codeplug_nxdn_ran()): 0 - 63 in byte 44 (DMR's colour code); out of range: 1. 0 receives any
 export const NXDN_RAN_DEFAULT = 1;
 export const NXDN_RAN_MAX = 63;
@@ -100,7 +104,9 @@ const ANALOG_MODE_INDEX = {AM: 1, USB: 2, LSB: 3};
 export const CALL_TYPES = ['group', 'private', 'all'];
 // The firmware's levels: 1W / 4W / 10W the stock Low / Middle / High of the factory table, the others between
 export const POWER_LEVELS = ['50mW', '500mW', '1W', '2W', '3W', '4W', '5W', '7W', '10W', '+W-'];
-export const STEPS_HZ = [2500, 5000, 6250, 10000, 12500, 25000, 30000, 50000];
+// The VFO steps by their index (OpenDMR vfo_screen.c steps[]); 8.33 kHz last: 25 kHz in three, from channel numbers
+// in the radio (OpenDMR #636)
+export const STEPS_HZ = [2500, 5000, 6250, 10000, 12500, 25000, 30000, 50000, 8333];
 export const CTCSS = [670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109, 1148, 1188,
     1230, 1273, 1318, 1365, 1413, 1462, 1514, 1567, 1598, 1622, 1655, 1679, 1713, 1738, 1773, 1799, 1835, 1862, 1899,
     1928, 1966, 1995, 2035, 2065, 2107, 2181, 2257, 2291, 2336, 2418, 2503, 2541];
@@ -114,11 +120,19 @@ export const DCS = [0x023, 0x025, 0x026, 0x031, 0x032, 0x036, 0x043, 0x047, 0x05
     0x532, 0x546, 0x565, 0x606, 0x612, 0x624, 0x627, 0x631, 0x632, 0x654, 0x662, 0x664, 0x703, 0x712,
     0x723, 0x731, 0x732, 0x734, 0x743, 0x754];
 
-// Radio bands (codeplug.c bands[]), Hz: the airband receive only (the radio refuses to transmit there)
-export const BANDS = [[108000000, 136997500], [137000000, 180000000], [200000000, 279975000], [280000000, 520000000]];
+// Radio bands (codeplug.c bands[]), Hz, and whether the radio transmits there: 16 - 137, 180 - 200 and 520 - 628 MHz
+// receive only (the radio refuses to transmit there; the front end is deaf far from 2 m and 70 cm, #635)
+export const BANDS = [
+    [16000000, 136997500, false], [137000000, 180000000, true], [180002500, 199997500, false],
+    [200000000, 279975000, true], [280000000, 520000000, true], [520002500, 628000000, false],
+];
 
 export function frequencyValid(hz) {
     return BANDS.some(([lo, hi]) => (hz >= lo) && (hz <= hi));
+}
+
+export function frequencyCanTransmit(hz) {
+    return BANDS.some(([lo, hi, tx]) => tx && (hz >= lo) && (hz <= hi));
 }
 
 // VFO frequencies locked out of the scans for good (OpenDMR app/scan.c, a custom data block "DT" 5): the count, then
@@ -138,6 +152,8 @@ const TA_TX_TS2_SHIFT = 2;
 export const TA_TX = ['Off', 'APRS', 'Text', 'APRS+Text'];
 const FLAG2_TS2 = 0x40;             // byte 49
 const FLAG3_P25_TRUNK = 0x01;       // byte 50: a P25 control channel (OpenDMR codeplug.h codeplug_channel_p25_trunk())
+const FLAG3_NXDN96 = 0x02;          // byte 50: NXDN96, 12.5 kHz (codeplug_channel_nxdn96()); else NXDN48
+const FLAG3_YSF_VW = 0x04;          // byte 50: YSF transmits VW (Voice FR, IMBE) (codeplug_channel_ysf_vw()); else DN
 const FLAG4_VOX = 0x40;             // byte 51
 const FLAG4_ZONE_SKIP = 0x20;
 const FLAG4_ALL_SKIP = 0x10;
@@ -240,7 +256,7 @@ export const APRS_SYMBOL_NAMES = {
     ',': 'Boy Scouts', '-': 'House', '.': 'X', '/': 'Red dot', ':': 'Fire', ';': 'Campground', '<': 'Motorcycle',
     '=': 'Railroad engine', '>': 'Car', '?': 'File server', '@': 'Hurricane forecast', A: 'Aid station', B: 'BBS',
     C: 'Canoe', E: 'Eyeball', F: 'Tractor', G: 'Grid square', H: 'Hotel', I: 'TCP/IP', K: 'School', L: 'PC user',
-    M: 'MacAPRS', N: 'NTS station', O: 'Balloon', P: 'Police', R: 'RV', S: 'Space shuttle', T: 'SSTV', U: 'Bus',
+    M: 'MacAPRS', N: 'NTS station', O: 'Balloon', P: 'Police', R: 'RV', S: 'Space shuttle', U: 'Bus',
     V: 'ATV', W: 'Weather service site', X: 'Helicopter', Y: 'Yacht', Z: 'WinAPRS', '[': 'Person', '\\': 'DF triangle',
     ']': 'Mailbox', '^': 'Large aircraft', _: 'Weather station', '`': 'Dish antenna', a: 'Ambulance', b: 'Bicycle',
     c: 'Incident command post', d: 'Fire station', e: 'Horse', f: 'Fire truck', g: 'Glider', h: 'Hospital',
@@ -359,6 +375,19 @@ export class Codeplug {
         this.dstar = readDstarSettings((dstarBlock && dstarBlock.length === DSTAR_BLOCK_LENGTH) ?
             img.subarray(dstarBlock.data, dstarBlock.data + DSTAR_BLOCK_LENGTH) : null);
         this.dstarRead = JSON.stringify(this.dstar);
+        const repeatersBlock = this.findCustomBlock(DL.REPEATERS_TYPE);
+        this.dstarRepeaters = DL.readRepeaters(repeatersBlock ?
+            img.subarray(repeatersBlock.data, repeatersBlock.data + repeatersBlock.length) : null);
+        this.dstarRepeatersRead = JSON.stringify(this.dstarRepeaters);
+        const contactsBlock = this.findCustomBlock(DL.CONTACTS_TYPE);
+        this.dstarContacts = DL.readContacts(contactsBlock ?
+            img.subarray(contactsBlock.data, contactsBlock.data + contactsBlock.length) : null);
+        this.dstarContactsRead = JSON.stringify(this.dstarContacts);
+        const tonesBlock = this.findCustomBlock(UT.BLOCK_TYPE);
+        this.userTones = UT.read((tonesBlock && tonesBlock.length === UT.BLOCK_LENGTH) ?
+            img.subarray(tonesBlock.data, tonesBlock.data + UT.BLOCK_LENGTH) : null);
+        this.userTonesRead = JSON.stringify(this.userTones);
+        this.hadUserTonesBlock = !!tonesBlock;
         const langBlock = this.findCustomBlock(LANGUAGE_BLOCK_TYPE);
         const oldLangBlock = this.findCustomBlock(OLD_LANGUAGE_BLOCK_TYPE);
         if (langBlock && langBlock.length === LANGUAGE_BLOCK_LENGTH && img[langBlock.data] === 1) {
@@ -385,7 +414,10 @@ export class Codeplug {
         this.sms = {presets: SMS.readPresets(img), inbox: SMS.readBox(img, 0), outbox: SMS.readBox(img, 1)};
         this.smsPresetsDirty = false;
         this.smsDeletes = []; // records deleted here: written only where the radio still has the same (sms.js)
-        this.channelsPerZone = (img[L.ZONE_FORMAT_CHECK + 15] <= 0x04) ? 80 : 16;
+        // the zones read in the format found (16 channels a zone: the stock CPS's, #86), always stored with 80:
+        // the firmware reads both, and the region is free up to 80 channels a zone in either
+        const channelsRead = (img[L.ZONE_FORMAT_CHECK + 15] <= 0x04) ? L.ZONE_CHANNELS : 16;
+        this.channelsPerZone = L.ZONE_CHANNELS;
         this.general = {
             callsign: readName(img, L.CALLSIGN, 8),
             dmrId: readBcdBigEndian(img, L.DMR_ID) || 0,
@@ -412,9 +444,9 @@ export class Codeplug {
         this.zones = [];
         for (let i = 0; i < L.ZONES_MAX; i++) {
             if (img[L.ZONES_IN_USE + (i >> 3)] & (1 << (i & 7))) {
-                const at = L.ZONES + (i * (16 + (2 * this.channelsPerZone)));
+                const at = L.ZONES + (i * (16 + (2 * channelsRead)));
                 const channels = [];
-                for (let j = 0; j < this.channelsPerZone; j++) {
+                for (let j = 0; j < channelsRead; j++) {
                     const c = u16(img, at + 16 + (2 * j));
                     if (c === 0) {
                         break;
@@ -454,6 +486,16 @@ export class Codeplug {
                 this.rxGroups.push({number: i + 1, name: readName(img, at, 16), contacts});
             }
         }
+        // places 33 .. 64 (#525), after a full record
+        const moreBlock = this.findCustomBlock(TG.TYPE);
+        const moreBytes = moreBlock ? img.subarray(moreBlock.data, moreBlock.data + moreBlock.length) : null;
+        for (const g of this.rxGroups) {
+            if (g.contacts.length === L.RX_GROUP_CONTACTS) {
+                g.contacts.push(...TG.readMore(moreBytes, g.number));
+            }
+        }
+        this.hadTgMoreBlock = !!moreBlock;
+        this.tgMoreRead = TG.signature(this.rxGroups);
     }
 
     readChannel(number, at = L.channelAddress(number)) {
@@ -463,7 +505,7 @@ export class Codeplug {
         if (raw[24] !== 0) {
             mode = (raw[37] === OPENDMR_MODE_P25) ? 'P25' : (raw[37] === OPENDMR_MODE_NXDN) ? 'NXDN' :
                 (raw[37] === OPENDMR_MODE_M17) ? 'M17' : (raw[37] === OPENDMR_MODE_YSF) ? 'YSF' :
-                (raw[37] === OPENDMR_MODE_DSTAR) ? 'D-STAR' : 'DMR';
+                (raw[37] === OPENDMR_MODE_DSTAR) ? 'D-STAR' : (raw[37] === OPENDMR_MODE_TETRA) ? 'TETRA' : 'DMR';
         } else {
             const index = raw[37] ^ OPENDMR_MODE_TAG;
             mode = ['FM', 'AM', 'USB', 'LSB'][index] ?? 'FM';
@@ -479,12 +521,14 @@ export class Codeplug {
             txTone: toneFromCodeplug(u16(raw, 34)),
             power: raw[25],          // 0: the radio's setting, 1 - 10: POWER_LEVELS[power - 1]
             tot: raw[27] * 15,       // s, 0: off
-            colourCode: (mode === 'P25' || mode === 'NXDN' || mode === 'M17' || mode === 'YSF' || mode === 'D-STAR') ? 1 :
+            colourCode: (mode === 'P25' || mode === 'NXDN' || mode === 'M17' || mode === 'YSF' || mode === 'D-STAR' ||
+                mode === 'TETRA') ? 1 :
                 (raw[44] & 0x0F),
             ran: (raw[44] <= NXDN_RAN_MAX) ? raw[44] : NXDN_RAN_DEFAULT,
             can: (raw[44] <= M17_CAN_MAX) ? raw[44] : 0,
             dgid: (raw[42] === YSF_DGID_TAG && raw[44] <= YSF_DGID_MAX) ? raw[44] : 0,
-            dstarRepeater: raw[42] === DSTAR_TAG && (raw[44] & 1) !== 0, // via the D-STAR settings' repeater
+            dstarRepeater: raw[42] === DSTAR_TAG && (raw[44] & 1) !== 0, // via a repeater or hotspot
+            dstarRepeaterNumber: raw[42] === DSTAR_TAG ? ((raw[44] >> 1) & 0x3F) : 0, // 0 the settings', else of the list
             nac: ((raw[42] & 0xF0) === 0xA0) ? (((raw[42] & 0x0F) << 8) | raw[44]) : P25_NAC_DEFAULT,
             timeslot: (raw[49] & FLAG2_TS2) ? 2 : 1,
             contact: u16(raw, 46),   // contact index, 0: none
@@ -493,6 +537,8 @@ export class Codeplug {
             wide: (raw[51] & FLAG4_25K) !== 0,
             rxOnly: (raw[51] & FLAG4_RX_ONLY) !== 0,
             p25Trunk: (raw[50] & FLAG3_P25_TRUNK) !== 0, // P25 only: trunk following on it, never transmits
+            nxdn96: (raw[50] & FLAG3_NXDN96) !== 0,      // NXDN only: NXDN96 (12.5 kHz) instead of NXDN48 (6.25 kHz)
+            ysfVw: (raw[50] & FLAG3_YSF_VW) !== 0,       // YSF only: transmits VW instead of DN (both received)
             zoneSkip: (raw[51] & FLAG4_ZONE_SKIP) !== 0,
             allSkip: (raw[51] & FLAG4_ALL_SKIP) !== 0,
             vox: (raw[51] & FLAG4_VOX) !== 0,
@@ -519,7 +565,7 @@ export class Codeplug {
         raw[24] = DIGITAL_MODES.includes(ch.mode) ? 1 : 0;
         raw[37] = (ch.mode === 'P25') ? OPENDMR_MODE_P25 : (ch.mode === 'NXDN') ? OPENDMR_MODE_NXDN :
             (ch.mode === 'M17') ? OPENDMR_MODE_M17 : (ch.mode === 'YSF') ? OPENDMR_MODE_YSF :
-            (ch.mode === 'D-STAR') ? OPENDMR_MODE_DSTAR :
+            (ch.mode === 'D-STAR') ? OPENDMR_MODE_DSTAR : (ch.mode === 'TETRA') ? OPENDMR_MODE_TETRA :
             (ANALOG_MODE_INDEX[ch.mode] ? (OPENDMR_MODE_TAG | ANALOG_MODE_INDEX[ch.mode]) : 0);
         setU16(raw, 32, toneToCodeplug(ch.rxTone));
         setU16(raw, 34, toneToCodeplug(ch.txTone));
@@ -536,13 +582,16 @@ export class Codeplug {
             raw[44] = (ch.dgid >= 0 && ch.dgid <= YSF_DGID_MAX) ? ch.dgid : 0; // as codeplug_set_ysf_dgid()
             raw[42] = YSF_DGID_TAG;
         } else if (ch.mode === 'D-STAR') {
-            raw[44] = ch.dstarRepeater ? 1 : 0; // as codeplug_set_dstar_via_repeater()
+            const number = Math.min(Math.max(ch.dstarRepeaterNumber || 0, 0), DL.REPEATERS_MAX);
+            raw[44] = (number << 1) | (ch.dstarRepeater ? 1 : 0); // as codeplug_set_dstar_via_repeater()
             raw[42] = DSTAR_TAG;
         } else {
             raw[44] = ch.colourCode & 0x0F;
         }
         raw[49] = (raw[49] & ~FLAG2_TS2) | ((ch.timeslot === 2) ? FLAG2_TS2 : 0);
-        raw[50] = (raw[50] & ~FLAG3_P25_TRUNK) | ((ch.mode === 'P25' && ch.p25Trunk) ? FLAG3_P25_TRUNK : 0);
+        raw[50] = (raw[50] & ~(FLAG3_P25_TRUNK | FLAG3_NXDN96 | FLAG3_YSF_VW)) |
+            ((ch.mode === 'P25' && ch.p25Trunk) ? FLAG3_P25_TRUNK : 0) | ((ch.mode === 'NXDN' && ch.nxdn96) ? FLAG3_NXDN96 : 0) |
+            ((ch.mode === 'YSF' && ch.ysfVw) ? FLAG3_YSF_VW : 0);
         setU16(raw, 46, ch.contact);
         raw[43] = ch.rxGroup;
         raw[45] = ch.aprs;
@@ -590,8 +639,8 @@ export class Codeplug {
     static newChannel(number) {
         return {
             number, name: 'CH' + number, mode: 'FM', rx: 145500000, tx: 145500000, rxTone: '', txTone: '',
-            power: 0, tot: 0, colourCode: 1, nac: P25_NAC_DEFAULT, ran: NXDN_RAN_DEFAULT, can: 0, dgid: 0, dstarRepeater: false, timeslot: 1, contact: 0, rxGroup: 0, aprs: 0, wide: true,
-            rxOnly: false, p25Trunk: false, zoneSkip: false, allSkip: false, vox: false, squelch: 0, beep: true, eco: true,
+            power: 0, tot: 0, colourCode: 1, nac: P25_NAC_DEFAULT, ran: NXDN_RAN_DEFAULT, can: 0, dgid: 0, dstarRepeater: false, dstarRepeaterNumber: 0, timeslot: 1, contact: 0, rxGroup: 0, aprs: 0, wide: true,
+            rxOnly: false, p25Trunk: false, nxdn96: false, ysfVw: false, zoneSkip: false, allSkip: false, vox: false, squelch: 0, beep: true, eco: true,
             forceDmo: false, dmrId: 0, step: 12500, taTx1: 0, taTx2: 0, latitude: null, longitude: null,
             useLocation: false, raw: null,
         };
@@ -629,6 +678,17 @@ export class Codeplug {
 
     // A custom data block (custom_data.c find_block): {at: its header, data, length}; type EMPTY: the first free
     // place; null: none, or no "OpenGD77" header
+    // The user's tones changed (and something to store: tones, or a block to empty)
+    tgMorePending() {
+        const now = TG.signature(this.rxGroups);
+        return (now !== this.tgMoreRead) && (this.hadTgMoreBlock || now !== '[]');
+    }
+
+    userTonesPending() {
+        return (JSON.stringify(this.userTones) !== this.userTonesRead) &&
+            (this.hadUserTonesBlock || !UT.isEmpty(this.userTones));
+    }
+
     findCustomBlock(type, img = this.img, from = L.CUSTOM_DATA + 12) {
         if (new TextDecoder().decode(img.subarray(L.CUSTOM_DATA, L.CUSTOM_DATA + 8)) !== 'OpenGD77') {
             return null;
@@ -777,6 +837,18 @@ export class Codeplug {
         if (JSON.stringify(this.dstar) !== this.dstarRead) {
             out.push({type: DSTAR_BLOCK_TYPE, length: DSTAR_BLOCK_LENGTH});
         }
+        if (JSON.stringify(this.dstarRepeaters) !== this.dstarRepeatersRead) {
+            out.push({type: DL.REPEATERS_TYPE, length: DL.REPEATERS_LENGTH});
+        }
+        if (JSON.stringify(this.dstarContacts) !== this.dstarContactsRead) {
+            out.push({type: DL.CONTACTS_TYPE, length: DL.CONTACTS_LENGTH});
+        }
+        if (this.tgMorePending()) {
+            out.push({type: TG.TYPE, length: TG.LENGTH});
+        }
+        if (this.userTonesPending()) {
+            out.push({type: UT.BLOCK_TYPE, length: UT.BLOCK_LENGTH});
+        }
         if (this.settings.languageDirty || this.settings.language !== this.languageRead) {
             out.push({type: LANGUAGE_BLOCK_TYPE, length: LANGUAGE_BLOCK_LENGTH});
         }
@@ -821,6 +893,24 @@ export class Codeplug {
         if (JSON.stringify(this.dstar) !== this.dstarRead) { // no block made while nothing is changed
             this.storeCustomBlock(DSTAR_BLOCK_TYPE, writeDstarSettings(this.dstar), 'D-STAR settings');
             this.dstarRead = JSON.stringify(this.dstar);
+        }
+        if (JSON.stringify(this.dstarRepeaters) !== this.dstarRepeatersRead) { // no block made while nothing is changed
+            this.storeCustomBlock(DL.REPEATERS_TYPE, DL.writeRepeaters(this.dstarRepeaters), 'D-STAR repeaters');
+            this.dstarRepeatersRead = JSON.stringify(this.dstarRepeaters);
+        }
+        if (JSON.stringify(this.dstarContacts) !== this.dstarContactsRead) {
+            this.storeCustomBlock(DL.CONTACTS_TYPE, DL.writeContacts(this.dstarContacts), 'D-STAR contacts');
+            this.dstarContactsRead = JSON.stringify(this.dstarContacts);
+        }
+        if (this.tgMorePending()) { // no block made while no list is longer than 32, unless one was there
+            this.storeCustomBlock(TG.TYPE, TG.writeMore(this.rxGroups), 'TG lists over 32');
+            this.tgMoreRead = TG.signature(this.rxGroups);
+            this.hadTgMoreBlock = true;
+        }
+        if (this.userTonesPending()) { // no block made for no tones unless one was there
+            this.storeCustomBlock(UT.BLOCK_TYPE, UT.write(this.userTones), 'user tones');
+            this.userTonesRead = JSON.stringify(this.userTones);
+            this.hadUserTonesBlock = true;
         }
         if (this.settings.languageDirty || this.settings.language !== this.languageRead) {
             const block = new Uint8Array(LANGUAGE_BLOCK_LENGTH);
@@ -873,7 +963,7 @@ export class Codeplug {
 
         this.vfos.forEach((v, i) => this.writeChannel(v, L.VFO_A + (i * L.CHANNEL_SIZE)));
 
-        // zones: packed from the first slot, in the format read (80 channels a zone for a new codeplug)
+        // zones: packed from the first slot, 80 channels a zone (a codeplug read with 16 converted)
         const size = 16 + (2 * this.channelsPerZone);
         fill(img, L.ZONES_IN_USE, 32, 0);
         for (let i = 0; i < L.ZONES_MAX; i++) {
@@ -920,7 +1010,7 @@ export class Codeplug {
                 img[L.RX_GROUP_LENGTHS + i - 1] = 0;
                 continue;
             }
-            const list = g.contacts.slice(0, L.RX_GROUP_CONTACTS);
+            const list = g.contacts.slice(0, L.RX_GROUP_CONTACTS); // the rest in the TG.TYPE block
             img[L.RX_GROUP_LENGTHS + i - 1] = list.length + 1;
             writeName(img, at, 16, g.name);
             fill(img, at + 16, 2 * L.RX_GROUP_CONTACTS, 0);

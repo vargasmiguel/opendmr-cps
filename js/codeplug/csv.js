@@ -2,7 +2,7 @@
 // Contacts.csv, TG_Lists.csv, APRS.csv; the same headers and values), so its files import here as they are, and a list
 // from another CPS can be edited into them by hand or in a spreadsheet. What OpenDMR has more is in columns added at
 // the end of Channels.csv (NAC, Step, Force DMO, RAN, CAN, DG-ID, P25 Trunk, D-STAR Repeater) and in more Channel Type
-// values (AM, USB, LSB, P25, NXDN, M17, YSF, D-STAR).
+// values (AM, USB, LSB, P25, NXDN, M17, YSF, D-STAR, TETRA).
 // docs/csv.md describes the files.
 //
 // Import: the files given (any of them) are told apart by their header; columns are found by name (any case and
@@ -17,6 +17,7 @@ import {MODES, POWER_LEVELS, STEPS_HZ, P25_NAC_DEFAULT, NXDN_RAN_DEFAULT, NXDN_R
     TA_TX, CALL_TYPES, APRS_CONFIGS_MAX, newAprsConfig,
     toneFromCodeplug, toneToCodeplug, frequencyValid, DCS} from './codeplug.js';
 import * as L from './layout.js';
+import * as TG from './tg_more.js';
 import * as gb from '../gb2312.js';
 
 export const FILES = {
@@ -134,7 +135,7 @@ const CHANNEL_HEADER = ['Channel Number', 'Channel Name', 'Channel Type', 'Rx Fr
     'Bandwidth (kHz)', 'Colour Code', 'Timeslot', 'Contact', 'TG List', 'DMR ID', 'TS1_TA_Tx', 'TS2_TA_Tx ID',
     'RX Tone', 'TX Tone', 'Squelch', 'Power', 'Rx Only', 'Zone Skip', 'All Skip', 'TOT', 'VOX', 'No Beep', 'No Eco',
     'APRS', 'Latitude', 'Longitude', 'Use Location',
-    'NAC', 'Step (kHz)', 'Force DMO', 'RAN', 'CAN', 'DG-ID', 'P25 Trunk', 'D-STAR Repeater']; // OpenDMR's
+    'NAC', 'Step (kHz)', 'Force DMO', 'RAN', 'CAN', 'DG-ID', 'P25 Trunk', 'D-STAR Repeater', 'NXDN Rate', 'YSF Voice']; // OpenDMR's
 
 function squelchText(sql) {
     if (sql === 0) {
@@ -167,12 +168,14 @@ function channelRow(ch, cp) {
         yesNo(!ch.beep), yesNo(!ch.eco), aprs ?? 'None',
         degrees(ch.latitude), degrees(ch.longitude), yesNo(ch.useLocation),
         ch.mode === 'P25' ? ch.nac.toString(16).toUpperCase().padStart(3, '0') : '',
-        String(ch.step / 1000), dmr ? yesNo(ch.forceDmo) : '',
+        (ch.step === 8333) ? '8.33' : String(ch.step / 1000), dmr ? yesNo(ch.forceDmo) : '',
         ch.mode === 'NXDN' ? ch.ran : '',
         ch.mode === 'M17' ? ch.can : '',
         ch.mode === 'YSF' ? ch.dgid : '',
         ch.mode === 'P25' ? yesNo(ch.p25Trunk) : '',
         ch.mode === 'D-STAR' ? yesNo(ch.dstarRepeater) : '',
+        ch.mode === 'NXDN' ? (ch.nxdn96 ? '96' : '48') : '',
+        ch.mode === 'YSF' ? (ch.ysfVw ? 'VW' : 'DN') : '',
     ];
 }
 
@@ -192,11 +195,13 @@ export function exportCsv(cp) {
         ...cp.contacts.map((c) => [c.name, c.id, CONTACT_TYPES[CALL_TYPES.indexOf(c.callType)],
             c.timeslot === 0 ? 'Disabled' : c.timeslot])])});
     const byIndex = new Map(cp.contacts.map((c) => [c.index, c.name]));
+    // 32 contact columns as other CPS write, more only for a longer list (#525)
+    const tgColumns = Math.max(L.RX_GROUP_CONTACTS, ...cp.rxGroups.map((g) => g.contacts.length));
     files.push({name: FILES.tgLists, text: csvText([
-        ['TG List Name', ...Array.from({length: L.RX_GROUP_CONTACTS}, (_, i) => `Contact${i + 1}`)],
+        ['TG List Name', ...Array.from({length: tgColumns}, (_, i) => `Contact${i + 1}`)],
         ...cp.rxGroups.map((g) => {
             const names = g.contacts.map((i) => byIndex.get(i)).filter((n) => n !== undefined);
-            return [g.name, ...names, ...new Array(L.RX_GROUP_CONTACTS - names.length).fill('')];
+            return [g.name, ...names, ...new Array(tgColumns - names.length).fill('')];
         })])});
     files.push({name: FILES.aprs, text: csvText([['APRS config Name', 'SSID', 'Via1', 'Via1 SSID', 'Via2', 'Via2 SSID',
         'Icon table', 'Icon', 'Comment text', 'Ambiguity', 'Use position', 'Latitude', 'Longitude', 'TX Frequency',
@@ -554,8 +559,8 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
                 const i = contactIndex(m, true);
                 if (!i) {
                     ctx.warn(`contact "${m}" not in the contacts, left out`);
-                } else if (members.length >= L.RX_GROUP_CONTACTS) {
-                    ctx.warn(`${L.RX_GROUP_CONTACTS} contacts at most, "${m}" left out`);
+                } else if (members.length >= TG.MAX) {
+                    ctx.warn(`${TG.MAX} contacts at most, "${m}" left out`);
                 } else {
                     members.push(i);
                 }
@@ -620,7 +625,7 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
             const type = r.cell('Channel Type', 'Mode').toUpperCase();
             ch.mode = ({ANALOGUE: 'FM', ANALOG: 'FM', DIGITAL: 'DMR', '': 'FM'})[type] ?? MODES.find((m) => m === type);
             if (!ch.mode) {
-                fail(`Channel Type "${r.cell('Channel Type')}" is not Analogue, Digital, AM, USB, LSB, P25, NXDN, M17, YSF or D-STAR`);
+                fail(`Channel Type "${r.cell('Channel Type')}" is not Analogue, Digital, AM, USB, LSB, P25, NXDN, M17, YSF, D-STAR or TETRA`);
             }
             const rx = r.cell('Rx Frequency');
             if (rx === '') {
@@ -685,9 +690,10 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
             }
             const step = r.cell('Step (kHz)', 'Step').replace(',', '.');
             if (step !== '') {
-                const hz = Math.round(parseFloat(step) * 1000);
+                const typed = Math.round(parseFloat(step) * 1000);
+                const hz = ((typed >= 8330) && (typed <= 8334)) ? 8333 : typed; // 8.33 (25 kHz in three)
                 if (!STEPS_HZ.includes(hz)) {
-                    fail(`Step "${step}" is not ${STEPS_HZ.map((s) => s / 1000).join(', ')} kHz`);
+                    fail(`Step "${step}" is not ${STEPS_HZ.map((s) => ((s === 8333) ? '8.33' : (s / 1000))).join(', ')} kHz`);
                 }
                 ch.step = hz;
             }
@@ -700,6 +706,8 @@ export function importCsv(cp, files, {replace = false, newChannel}) {
             ch.dgid = dgid === '' ? 0 : number(dgid, 0, YSF_DGID_MAX);
             ch.p25Trunk = (ch.mode === 'P25') && bool(r.cell('P25 Trunk'));
             ch.dstarRepeater = (ch.mode === 'D-STAR') && bool(r.cell('D-STAR Repeater'));
+            ch.nxdn96 = (ch.mode === 'NXDN') && (r.cell('NXDN Rate').trim() === '96'); // '48' or missing: NXDN48
+            ch.ysfVw = (ch.mode === 'YSF') && (r.cell('YSF Voice').trim().toUpperCase() === 'VW'); // 'DN' or missing: DN
             imported.push(ch);
         });
         sameNames(imported, tables.channels.file, report);

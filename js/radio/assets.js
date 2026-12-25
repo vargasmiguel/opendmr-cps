@@ -1,20 +1,24 @@
 // The OpenDMR (or Peperina) release the flasher writes from: the folder of the unzipped OpenDMR-<version>.zip or
 // peperina-<version>.zip, chosen by the user (as the Languages page does). Its firmware and the two programs the
 // radio runs for it come from the same release, so they always go together (the firmware area, the protocol):
-// opendmr.bin (OpenDMR) or peperina.bin (Peperina, this fork), tools/debug/updater/updater.bin (the update program)
-// and tools/backup/dumper/dumper.bin (the flash reader of the chip bootloader). OpenDMR's make_release.py builds both
-// programs from their source at every release.
+// opendmr.bin (OpenDMR) or peperina.bin (Peperina), tools/debug/updater/updater.bin (the update program) and
+// tools/backup/dumper/dumper.bin (the flash reader of the chip bootloader). OpenDMR's make_release.py builds both
+// programs from their source at every release. opendmr_data.bin (OpenDMR 0.13.1 and later; peperina_data.bin in the
+// Peperina fork) is the firmware's data in the data flash (the codecs, the accented letters), written with the
+// firmware: a release before it has none.
 
 const FIRMWARE_NAMES = ['opendmr.bin', 'peperina.bin'];
+const DATA_NAMES = ['opendmr_data.bin', 'peperina_data.bin'];
 
 const FILES = {
     firmware: FIRMWARE_NAMES,
+    data: DATA_NAMES,
     updater: 'tools/debug/updater/updater.bin',
     dumper: 'tools/backup/dumper/dumper.bin',
     version: 'VERSION.txt',
 };
 
-let release = null; // {name, version, firmwareName, files: {firmware, updater, dumper}: Uint8Array}
+let release = null; // {name, version, firmwareName, dataName, files: {firmware, data (or null), updater, dumper}: Uint8Array}
 
 export class ReleaseMissing extends Error {}
 
@@ -45,13 +49,14 @@ export async function setRelease(fileList) {
     }
     const bytes = async (file) => (file.data ? new Uint8Array(file.data) : new Uint8Array(await file.arrayBuffer()));
     const files = {firmware: await bytes(found.firmware), updater: await bytes(found.updater),
-        dumper: await bytes(found.dumper)};
+        dumper: await bytes(found.dumper), data: found.data ? await bytes(found.data) : null};
     let version = '';
     if (found.version) {
         const text = new TextDecoder().decode(await bytes(found.version));
         version = (text.match(/^(?:OpenDMR|Peperina)\s+v?(\S+)/m) || [])[1] || '';
     }
-    release = {name: top.split('/').pop() || 'OpenDMR', version, firmwareName: found.firmwareName, files};
+    release = {name: top.split('/').pop() || 'OpenDMR', version, firmwareName: found.firmwareName,
+        dataName: found.dataName || null, files};
     return release;
 }
 
