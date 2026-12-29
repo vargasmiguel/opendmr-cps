@@ -8,6 +8,7 @@ import {RadioLink} from './radio/link.js';
 import {VERSION} from './version.js';
 import {$, el, fitTopbar, pageHead, progress, status, toast} from './ui/dom.js';
 import {exportCsv, importCsv, openFile, saveFile} from './ui/files.js';
+import {viewAddons} from './ui/pages/addons.js';
 import {viewAprs} from './ui/pages/aprs.js';
 import {viewChannels, viewVfo} from './ui/pages/channels.js';
 import {viewContacts} from './ui/pages/contacts.js';
@@ -44,7 +45,7 @@ function render() {
     main.replaceChildren();
     ({channels: viewChannels, zones: viewZones, contacts: viewContacts, rxGroups: viewRxGroups, vfo: viewVfo,
         general: viewGeneral, radioSettings: viewRadioSettings, satellites: viewSatellites, dmrIds: viewDmrIds,
-        lockouts: viewLockouts, sms: viewSms, aprs: viewAprs, debug: viewDebug, themes: viewThemes, languages: viewLanguages, flasher: flasherView.view})[app.tab](main);
+        lockouts: viewLockouts, sms: viewSms, aprs: viewAprs, debug: viewDebug, themes: viewThemes, languages: viewLanguages, addons: viewAddons, flasher: app.flasher.view})[app.tab](main);
     checkUnsaved();
 }
 
@@ -68,9 +69,12 @@ async function flasherGiveBack() {
     await refreshRadio();
 }
 
-const flasherView = createFlasher({
+app.flasher = createFlasher({
     el, pageHead, toast, status, progress, getLink: () => app.link, getRadio: () => app.radio, linkBusy: () => app.busy,
-    giveBack: flasherGiveBack, rerender: () => render(),
+    giveBack: flasherGiveBack, rerender: () => render(), openAddons: () => {
+        app.tab = 'addons';
+        render();
+    },
 });
 
 /* ---- start ---- */

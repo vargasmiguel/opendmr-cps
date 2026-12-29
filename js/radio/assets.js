@@ -17,8 +17,10 @@ const FILES = {
     dumper: 'tools/backup/dumper/dumper.bin',
     version: 'VERSION.txt',
 };
+const ADDON = /(^|\/)addons\/([^/]+\.mod)$/i; // the installable add-ons beside the firmware (OpenDMR docs/addons.md)
 
-let release = null; // {name, version, firmwareName, dataName, files: {firmware, data (or null), updater, dumper}: Uint8Array}
+let release = null; // {name, version, firmwareName, dataName, files: {firmware, data (or null), updater, dumper}: Uint8Array,
+                    //  addons: [{file, bytes}]}
 
 export class ReleaseMissing extends Error {}
 
@@ -55,8 +57,16 @@ export async function setRelease(fileList) {
         const text = new TextDecoder().decode(await bytes(found.version));
         version = (text.match(/^(?:OpenDMR|Peperina)\s+v?(\S+)/m) || [])[1] || '';
     }
+    const addons = [];
+    for (const file of Array.from(fileList)) {
+        const path = (file.webkitRelativePath || file.path || file.name).replaceAll('\\', '/');
+        const m = ADDON.exec(path);
+        if (m && path.slice(0, m.index) === top) {
+            addons.push({file: m[2], bytes: await bytes(file)});
+        }
+    }
     release = {name: top.split('/').pop() || 'OpenDMR', version, firmwareName: found.firmwareName,
-        dataName: found.dataName || null, files};
+        dataName: found.dataName || null, files, addons};
     return release;
 }
 

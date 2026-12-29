@@ -12,11 +12,14 @@
 //                                               written, the radio reads them again
 //   'D' 'K' address(4 BE)                    -> 'D' 'K' CRC-32(4 BE) of the window's sector there (firmware 0.4.0);
 //                                               with 0x80000000, of a raw sector of the language area
+//   'D' 'A'                                  -> 'D' 'A' and 40 bytes (LE): the installable add-ons' store and what
+//                                               the firmware runs (codeplug/addons.js parseRadioInfo())
 //   'D' 'S' divisor(2 BE)                    -> 'D' 'S' 1: the radio's UART at 84 MHz / 16 / divisor; 'D' 'Y' at
 //                                               it confirms, or it goes back to 115200 after 2 s, and after 5 s
 //                                               without a request
 
 import {SECTOR, IGNORED_SECTORS} from '../codeplug/layout.js';
+import {parseRadioInfo} from '../codeplug/addons.js';
 import {crc32} from '../codeplug/oddb.js';
 
 const BAUD = 115200;
@@ -494,6 +497,35 @@ export class RadioLink {
             await sleep(100);
         }
         return {crc: null, refused: !this.crcs && (refusals === attempts)};
+    }
+
+    // What the firmware says of its installable add-ons ('D' 'A'); null: a firmware without them. The reply has no
+    // checksum and tells where to write: taken when two in a row are the same and it can be true
+    async addonInfo() {
+        let last = null;
+        let refusals = 0;
+        for (let i = 0; i < 6; i++) {
+            try {
+                await this.send([0x44, 0x41]);
+                const r = await this.receive(42, true, 500);
+                if (r[0] === 0x44 && r[1] === 0x41) {
+                    const now = r.subarray(2);
+                    if (last && now.every((b, k) => b === last[k])) {
+                        const info = parseRadioInfo(now);
+                        if (!info) {
+                            break;
+                        }
+                        return info;
+                    }
+                    last = now;
+                }
+            } catch (e) {
+                if (e.message === 'refused' && ++refusals >= 3 && !last) {
+                    return null;
+                }
+            }
+        }
+        throw new Error('bad reply');
     }
 
     // The cable's speed the user chose (the toolbar sets RadioLink.speed): null for auto, else that baud rate for every

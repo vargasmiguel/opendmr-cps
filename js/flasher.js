@@ -34,11 +34,12 @@ function stamp() {
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 
-// deps: {el, pageHead, toast, status, progress, getLink, getRadio, linkBusy, giveBack, rerender}; linkBusy(): a
+// deps: {el, pageHead, toast, status, progress, getLink, getRadio, linkBusy, giveBack, rerender,
+// openAddons}; openAddons(): the add-ons page; linkBusy(): a
 // codeplug read or write of the page's runs on the link; giveBack(): the port back to the page's link after a step
 // (and what answers on it read again)
 export function createFlasher(deps) {
-    const {el, pageHead, toast, status, progress, getLink, getRadio, linkBusy, giveBack, rerender} = deps;
+    const {el, pageHead, toast, status, progress, getLink, getRadio, linkBusy, giveBack, rerender, openAddons} = deps;
     const state = {
         busy: false,
         task: null,          // the task chosen; null: from the radio (OpenDMR answering: update, else install)
@@ -179,17 +180,18 @@ export function createFlasher(deps) {
     }
 
     // The page's connected port (the toolbar's "Connect": one port for the whole page), lent to a step: the link's
-    // reader stopped, the port given back when the step ends (and the page drawn again with what answers then)
+    // reader stopped, the port given back when the step ends (and the page drawn again with what answers then). The
+    // promise ends after that
     function withPort(action, task = null) {
         if (state.busy || linkBusy()) {
             toast(t('flBusy'));
-            return;
+            return Promise.resolve();
         }
         const link = getLink();
         if (!link?.connected) {
             logLine(t('flConnectFirst'), 'bad');
             toast(t('flConnectFirst'), 6000);
-            return;
+            return Promise.resolve();
         }
         if (task) {
             state.finished[task] = false; // the last result goes as it is done again
@@ -198,7 +200,7 @@ export function createFlasher(deps) {
             await link.suspend();
             return link.port;
         })();
-        Promise.resolve(action(port)).finally(async () => {
+        return Promise.resolve(action(port)).finally(async () => {
             await giveBack();
             rerender();
         });
@@ -471,6 +473,10 @@ export function createFlasher(deps) {
             };
         };
 
+        // the installable add-ons: on their own page, once the firmware is there
+        const addonsRow = (ready) => ({title: t('addons'), sub: t('addonFlasherSub'),
+            action: button(t('addonOpenPage'), 'puzzle', openAddons, {primary: ready})});
+
         let panel;
         if (task === 'update') {
             panel = [stepList([{
@@ -479,7 +485,7 @@ export function createFlasher(deps) {
                     : t('flNeedsOpenDmr')),
                 action: button(t('flUpdate'), 'upload', () => withPort((p) => doUpdate(p, false), 'update'),
                     {primary: true, disabled: !release || !state.firmware || !radio}),
-            }])];
+            }, addonsRow(!!state.finished.update)])];
         } else if (task === 'install') {
             panel = [stepList([{
                 title: t('flInstallStock'), done: !!state.finished.install, sub: state.finished.install || t('flInstallSub'),
@@ -493,7 +499,7 @@ export function createFlasher(deps) {
                         data: state.firmware.image}],
                     'install'), 'install'),
                 {primary: true, disabled: !release || !state.firmware}),
-            }])];
+            }, addonsRow(!!state.finished.install)])];
         } else {
             panel = [stepList([chipRow(CHIP_PROGRAM), chipRow(CHIP_DATA)])];
         }
@@ -561,5 +567,16 @@ export function createFlasher(deps) {
         state.logBox.scrollTop = state.logBox.scrollHeight;
     }
 
-    return {view};
+    // The update of the chosen release from another page: true when it went through. The port is back by then, the radio
+    // may still be starting
+    async function update() {
+        await withPort((p) => doUpdate(p, false), 'update');
+        return !!state.finished.update;
+    }
+
+    function showTask(task) {
+        state.task = task;
+    }
+
+    return {view, pickRelease, update, showTask, isBusy: () => state.busy};
 }

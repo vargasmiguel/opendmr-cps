@@ -1,5 +1,16 @@
 # Changelog / 版本记录
 
+## 0.15.0-complementos
+
+Goes with the firmware of the `complementos` branch (its docs/addons.md). Not tried with a radio yet.
+配合 `complementos` 分支的固件。尚未在电台上测试。
+
+- **Add-ons** page: the installable add-ons in the radio and those of the chosen release folder (`addons/*.mod`), or
+  single `.mod` files; tick what the radio should have. The room they take is shown before anything is written, and what
+  does not fit or was made for another firmware is not written. One button updates the firmware when the folder has
+  another build, waits for the radio, then installs, updates and removes.
+  **扩展** 页：勾选要装进电台的扩展；写入前显示占用空间，一个按钮完成固件更新、安装和删除。
+
 ## 0.15.0 (2026-12-23)
 
 Goes with OpenDMR 0.13.0. 配合 OpenDMR 0.13.0。

@@ -16,6 +16,8 @@ export const app = {
     selectedVfo: 0,
     radio: null, // what the connected radio reports (link.js radioInfo)
     radioLangs: null, // what the radio has: {slots: [header or null] x 8, fonts: [directory entries]}; null: not read
+    radioAddons: null, // what the radio has: {info, found}, {old: true} or {error}; null: not read
+    flasher: null, // flasher.js createFlasher() (app.js)
     rxLog: null, // the last status
     tleCatalog: null,
     busy: false, // a codeplug read or write is running (beginTransfer())
@@ -35,6 +37,10 @@ export function setHooks(given) {
 
 export function render() {
     hooks.render();
+}
+
+export function pickRelease(files) { // the release folder, for the flasher and the add-ons page
+    return app.flasher.pickRelease(files);
 }
 
 export function counts() {
@@ -95,7 +101,8 @@ export function beginTransfer() {
 export function endTransfer() {
     app.busy = false;
     transferButtons();
-    if ((app.tab === 'languages' && !app.radioLangs) || (app.tab === 'debug' && !app.rxLog)) {
+    if ((app.tab === 'languages' && !app.radioLangs) || (app.tab === 'debug' && !app.rxLog) ||
+        (app.tab === 'addons' && !app.radioAddons)) {
         render(); // the read the page makes when shown, skipped while the transfer ran
     }
 }
@@ -119,10 +126,11 @@ export function setConnected(on) {
         app.radio = null;
         app.rxLog = null;
         app.radioLangs = null;
+        app.radioAddons = null;
         showRadio();
         status(t('notConnected'));
     }
-    if (app.tab === 'dmrIds' || app.tab === 'debug' || app.tab === 'languages' || app.tab === 'flasher') { // their buttons and "not connected" follow the link (debug: its status)
+    if (app.tab === 'dmrIds' || app.tab === 'debug' || app.tab === 'languages' || app.tab === 'flasher' || app.tab === 'addons') { // their buttons and "not connected" follow the link (debug: its status)
         render();
     }
 }

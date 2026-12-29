@@ -24,6 +24,9 @@ Current version **13.11** ([changelog](CHANGELOG.md)).
 - Interface languages: the languages of the OpenDMR zip's languages folder (Chinese, Spanish, ...) and the
   fonts they need, written to the radio (OpenDMR 0.8.0 and later)
 - Text messages: the quick texts edited, the inbox and outbox read, deleted, exported (OpenDMR 0.9.0 and later)
+- Installable add-ons (games, satellites, SSTV ...), on the **Add-ons** page: tick the ones to have in the radio, with the
+  room they take in sight, and one button updates the firmware and installs or removes them (a firmware with add-ons,
+  its `docs/addons.md`)
 - 中文 / English / Español / Русский interface (one file per language, in `js/lang/`), dark mode
 
 ## Flasher and backups

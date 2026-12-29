@@ -64,6 +64,7 @@ setInterval(async () => {
 // What answers on the connected port: OpenDMR (its info shown), or nothing (the port stays connected: a stock radio,
 // one switched off, the flasher's bootloader steps)
 export async function refreshRadio() {
+    app.radioAddons = null; // read again: another radio, or another firmware
     try {
         const info = await app.link.radioInfo();
         if (info.radioType !== 11) {

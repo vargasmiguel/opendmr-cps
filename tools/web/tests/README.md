@@ -15,6 +15,7 @@ node tools/web/tests/test-unsaved.mjs      # the marks of changes not saved to a
 node tools/web/tests/test-dstar-lists.mjs  # D-STAR repeaters and contacts blocks, a channel's repeater number (js/codeplug/dstar_lists.js)
 node tools/web/tests/test-tg-lists-64.mjs  # TG lists up to 64: places 33 .. 64 in their custom data block (js/codeplug/tg_more.js)
 node tools/web/tests/test-themes.mjs       # the Peperina theme hidden and shown, the room of the themes block (js/codeplug/themes.js)
+node tools/web/tests/test-addons.mjs       # the installable add-ons: files, the store installed, updated, removed, cut off (js/codeplug/addons.js)
 ```
 
 The simulated radios are in the test files: `SimRadio` answers the update program's requests (`DUUPD!`, `L`, `J`, `S`,
