@@ -7,9 +7,10 @@ import {crc32} from './oddb.js';
 
 export const SECTOR = 4096;
 export const HEADER_SIZE = 128;
-export const KNOWN_IDS = ['tetris', 'snake', 'pacman', 'satellites', 'freqcopy', 'tetra', 'acars', 'aprsqr', 'sms',
+export const KNOWN_IDS = ['tetris', 'snake', 'pacman', 'satellites', 'freqcopy', 'tetra', 'acars', 'aprsqr',
     'hotspot', 'sstv']; // those with a description here (js/lang/ addonAbout_x), in the page's order
 export const USUAL_SIZE = 0x40000; // the store's size to show until a radio says its own
+const RETIRED_IDS = ['sms'];    // add-ons that went back into the firmware
 const MAGIC = 'HAMADD01';
 const DATA_MAGIC = 'ODMRDAT1';   // opendmr_data.bin, its build number after it
 const FLAG_BOUND = 1;            // runs only on the firmware build in the header
@@ -34,7 +35,8 @@ const cstr = (bytes) => {
 };
 export const sectors = (length) => Math.ceil(length / SECTOR);
 
-// The header of a .mod file (or of its first bytes): null when it isn't one or is damaged
+// The header of a .mod file (or of its first bytes): null when it isn't one or is damaged. The 4 bytes at 88, the place
+// of its icon in the image (0: none), aren't needed here
 export function parseHeader(b) {
     if (b.length < HEADER_SIZE || ascii(b.subarray(0, 8)) !== MAGIC) {
         return null;
@@ -98,6 +100,10 @@ export function refusal(a, radio) {
     return (a.memory > region.size || a.imageSize > a.memory || a.entry < a.load || a.entry >= a.load + a.imageSize)
         ? 'addonBadFile' : null;
 }
+
+// An add-on the firmware does itself now, of another build than the one to run (build): a rest to take away. A firmware
+// that still needs it has the add-on of its own build
+export const retired = (a, build) => RETIRED_IDS.includes(a.id) && a.build !== build;
 
 export const same = (a, b) => a.headerCrc === b.headerCrc; // the header has the image's CRC in it
 

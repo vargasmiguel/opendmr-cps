@@ -22,7 +22,12 @@ t = TH.readThemes(bytes);
 assert.ok(t.builtin[PEPERINA].hidden);
 assert.equal(t.builtin[PEPERINA].colours, null);
 
-// Shown again by the radio: its entry stays with no flags, nothing changed for the CPS
+// Shown again here: no entry left in the block
+t.builtin[PEPERINA].hidden = false;
+assert.ok(TH.isDefault(t));
+assert.deepEqual([...TH.writeThemes(t).subarray(0, 5)], [1, 0, 0, 0, 0]);
+
+// Shown again by a radio's own switch (firmware before): its entry stays with no flags, nothing changed for the CPS
 bytes[5] = 0;
 assert.ok(TH.isDefault(TH.readThemes(bytes)));
 

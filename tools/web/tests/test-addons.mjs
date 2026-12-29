@@ -3,7 +3,7 @@
 //   node tools/web/tests/test-addons.mjs
 import assert from 'node:assert/strict';
 import {SimRadio, STORE, STORE_SIZE, REGIONS, makeMod} from './sim-addon-radio.mjs';
-import {checkFile, firmwareBuild, parseHeader, refusal, sectors, Store} from '../../../js/codeplug/addons.js';
+import {checkFile, firmwareBuild, parseHeader, refusal, retired, sectors, Store} from '../../../js/codeplug/addons.js';
 import {setRelease} from '../../../js/radio/assets.js';
 
 globalThis.localStorage = {getItem: () => null, setItem: () => {}};
@@ -65,6 +65,18 @@ async function holds(sim, store, files) {
     assert.equal(why({flags: 2}), 'addonOtherFirmware', 'a flag not known');
     assert.equal(why({load: 0x44000}), 'addonOtherFirmware');
     assert.equal(why({memory: REGIONS[0].size + 1}), 'addonBadFile');
+}
+{ // the messages: a rest of a firmware before, unless the firmware is that one; an icon's place in the header
+    const sms = makeMod('sms', {build: 7});
+    assert.equal(retired(parseHeader(sms), 7), false, 'its own firmware needs it');
+    assert.equal(retired(parseHeader(sms), 8), true);
+    assert.equal(retired(parseHeader(makeMod('acars', {build: 7})), 8), false);
+    const {sim, store} = await radio();
+    const icon = makeMod('aaa', {icon: 1200});
+    assert.equal(checkFile(icon).length, 3128);
+    await store.apply(wanted(sms, icon));
+    await store.apply(new Map([['aaa', null]]));
+    await holds(sim, store, [icon]);
 }
 { // 'D' 'A': a firmware without it; a reply garbled once is not believed; one garbled always is an error
     assert.equal(await (await connect(new SimRadio({addons: false}))).addonInfo(), null);

@@ -83,6 +83,11 @@ function needsFirmware() {
     return build !== null && !!app.radioAddons && !app.radioAddons.error && info()?.build !== build;
 }
 
+// Those the firmware to run does itself (AD.retired()): never shown, taken away by the button
+const isRetired = (a) => AD.retired(a, needsFirmware() ? folder().build : info()?.build);
+const leftovers = () => found().filter(isRetired);
+const current = () => found().filter((a) => !isRetired(a));
+
 async function readStore() {
     const radio = await app.link.addonInfo();
     return radio ? {info: radio, found: await new AD.Store(app.link, radio).scan()} : {old: true};
@@ -107,14 +112,15 @@ async function refresh() {
 
 function rowsOf() { // [{id, file, there}], the known ones in their order, then the rest by name
     const files = catalog();
-    const ids = new Set([...files.keys(), ...found().map((a) => a.id)]);
+    const old = new Set(leftovers().map((a) => a.id));
+    const ids = new Set([...files.keys(), ...found().map((a) => a.id)].filter((id) => !old.has(id)));
     const place = (id) => (AD.KNOWN_IDS.includes(id) ? AD.KNOWN_IDS.indexOf(id) : AD.KNOWN_IDS.length);
     return [...ids].map((id) => ({id, file: files.get(id) ?? null, there: installed(id)}))
         .sort((a, b) => place(a.id) - place(b.id) || a.id.localeCompare(b.id));
 }
 
 // Untouched: what the radio has; a radio with none yet gets them all
-const defaultTick = (row) => (found().length ? !!row.there : !!row.file);
+const defaultTick = (row) => (current().length ? !!row.there : !!row.file);
 const ticked = (row) => ticks.get(row.id) ?? defaultTick(row);
 
 // Why this add-on can't go in (or, already there, doesn't run), or null. Before an update: against the folder's build
@@ -132,6 +138,7 @@ function plan() {
     return {rows, on, firmware: needsFirmware(),
         write: on.filter((r) => r.file && !(r.there && AD.same(r.there, r.file.info))),
         remove: rows.filter((r) => r.there && !ticked(r)),
+        leftovers: leftovers(),
         blocked: on.filter((r) => r.file && problem(r)),
         used: AD.usedBy(on.map((r) => r.file?.info ?? r.there)),
         size: info()?.size ?? AD.USUAL_SIZE, max: info()?.max ?? Infinity};
@@ -208,6 +215,7 @@ async function apply() {
     const wanted = new Map(p.on.map((r) => [r.id, r.file?.bytes ?? null]));
     let transfer = false;
     let changed = null;
+    const old = p.leftovers.map((a) => a.name);
     try {
         if (p.firmware) {
             if (!await app.flasher.update()) {
@@ -235,9 +243,10 @@ async function apply() {
         link.forget(); // the firmware may be another now
         await link.speedUp(radio.address);
         changed = await store.apply(wanted, () => askForeign(store));
+        const removed = changed?.removed.filter((name) => !old.includes(name)) ?? [];
         outcome = changed ? {text: [t('addonDone'),
             changed.installed.length ? `${t('addonInstalled')}: ${changed.installed.join(', ')}.` : null,
-            changed.removed.length ? `${t('addonRemoved')}: ${changed.removed.join(', ')}.` : null]
+            removed.length ? `${t('addonRemoved')}: ${removed.join(', ')}.` : null]
             .filter(Boolean).join(' ')} : {text: t('addonCancelled')};
     } catch (e) {
         outcome = {text: `${t('error')}: ${errorText(e)}`, bad: true};
@@ -330,7 +339,7 @@ export function viewAddons(main) {
     const radioText = !app.link?.connected ? t('flRadioNotConnected')
         : !app.radio ? t('flRadioNoAnswer')
             : `OpenDMR ${app.radio.git || ''} · ` + (!radio ? t('addonReading') : radio.error ? `${t('error')}: ${radio.error}`
-                : radio.old ? t('addonOldShort') : fill('addonCount', {n: found().length}));
+                : radio.old ? t('addonOldShort') : fill('addonCount', {n: current().length}));
     const wrong = [...folderBad, ...bad];
 
     // why the button is off, or what it is going to do
@@ -346,13 +355,14 @@ export function viewAddons(main) {
     } else if (p.blocked.length) {
         const [r] = p.blocked;
         hint = fill('addonRefused', {name: r.file.info.name, why: t(problem(r))});
-    } else if (radio?.info && !p.firmware && !p.write.length && !p.remove.length) {
+    } else if (radio?.info && !p.firmware && !p.write.length && !p.remove.length && !p.leftovers.length) {
         hint = t('addonNothing');
     }
     const ready = !busy && !!radio && !radio.error && hint === null;
     const doing = [p.firmware ? t('addonFirmwareToo') : null,
         p.write.length ? `${t('addonInstall')}: ${p.write.length}` : null,
-        p.remove.length ? `${t('addonRemove')}: ${p.remove.length}` : null].filter(Boolean).join(' · ');
+        p.remove.length ? `${t('addonRemove')}: ${p.remove.length}` : null,
+        p.leftovers.length ? t('addonRetired') : null].filter(Boolean).join(' · ');
 
     main.append(pageHead(t('addons')), el('div', {class: 'fl-scroll'}, el('div', {class: 'card form-card addon-card'},
         el('p', {class: 'muted addon-intro'}, t('addonIntro')),

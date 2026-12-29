@@ -1,5 +1,11 @@
 # Changelog / 版本记录
 
+## 0.15.1-complementos
+
+- **Add-ons** page: the text messages are in the firmware again. A radio with that add-on from before loses it with the
+  next press of the button; a firmware that still needs it keeps it.
+- **Themes** page: says which themes the radio's Auto takes. Peperina is hidden and shown here only, as the others.
+
 ## 0.15.0-complementos
 
 Goes with the firmware of the `complementos` branch (its docs/addons.md). Not tried with a radio yet.

@@ -20,12 +20,12 @@ export function le(...fields) { // [size, value] ...
 
 // A .mod file: length bytes of image; build: bound to that firmware build
 export function makeMod(id, {name = id, version = '1.0', length = 3000, build = null, target = 1, api = [1, 1],
-    load = REGIONS[0].address, memory = null, flags = null, seed = 1} = {}) {
+    load = REGIONS[0].address, memory = null, flags = null, seed = 1, icon = 0} = {}) {
     const image = new Uint8Array(length).map((_, i) => (i * 31 + seed) & 0xFF);
     const text = (s, n) => [...new TextEncoder().encode(s), ...new Array(n).fill(0)].slice(0, n);
     const head = [...text('HAMADD01', 8), ...le([2, target], [2, api[0]], [2, api[1]], [2, flags ?? (build === null ? 0 : 1)],
         [4, load], [4, length], [4, memory ?? length + 100], [4, load], [4, crc32(image)]), ...text(id, 12),
-    ...text(name, 24), ...text(version, 12), ...le([4, build ?? 0]), ...new Array(36).fill(0)];
+    ...text(name, 24), ...text(version, 12), ...le([4, build ?? 0], [4, icon]), ...new Array(32).fill(0)];
     const file = new Uint8Array(128 + length);
     file.set([...head, ...le([4, crc32(Uint8Array.from(head))])]);
     file.set(image, 128);

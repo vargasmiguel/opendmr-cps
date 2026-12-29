@@ -1,6 +1,6 @@
 // Themes (OpenDMR src/graphics/theme.h, theme.c): 16 colours each, by what they are for. The firmware's built-in
-// themes (themes.c's order: their ids 0 - 6; 6, Peperina, in
-// the Peperina firmware only) can be recoloured or hidden; the user's own (ids 0x40 - 0x47) come after
+// themes (themes.c's order: their ids 0 - 6; 6, Peperina, not in
+// every firmware) can be recoloured or hidden; the user's own (ids 0x40 - 0x47) come after
 // them in the radio's menu. All in OpenDMR's custom data block "DT" 7: a header (version 1, the number of entries, 2
 // bytes of 0), then entries of 68 bytes: the id, flags (1 dark, 2 hidden, 4 recoloured), 2 bytes of 0, the name (UTF-8,
 // 16 bytes, the user's themes), the 16 colours as R, G, B. The block keeps its size: always 14 entries of room.
@@ -69,7 +69,7 @@ export const BUILTIN = [
     {name: ['High contrast', '高对比', 'Alto contraste'], dark: false,
         colours: [0xFFFFFF, 0x9A9A9A, 0xC8C8C8, 0x3D3D3D, 0x1A1A1A, 0x000000, 0x000000, 0xFFD400,
             0x008A3E, 0xD00000, 0xB86E00, 0xFFFFFF, 0x000000, 0x000000, 0xFFFFFF, 0xFFD400]},
-    // the Peperina firmware's (an OpenDMR without it ignores its entry); the radio hides or shows it too
+    // an OpenDMR without it ignores its entry
     {name: ['Peperina', 'Peperina', 'Peperina'], dark: true,
         colours: [0x041A14, 0x0C332A, 0x145043, 0x6FA596, 0xA9DCCB, 0xE6FFF8, 0xF2FFFB, 0x18C8B4,
             0x5CEBD9, 0xFF6B6B, 0xFFC145, 0xFFFFFF, 0x041A14, 0x0A2B22, 0xE6FFF8, 0x93C9B8]},
