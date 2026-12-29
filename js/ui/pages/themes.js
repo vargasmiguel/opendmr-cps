@@ -110,7 +110,19 @@ export function viewThemes(main) {
 
     function drawEditor() {
         const c = current();
+        // a built-in theme's first change needs its entry in the block
+        const room = () => {
+            if (!c.builtin || TH.hasRoom(th, themePick.builtin)) {
+                return true;
+            }
+            toast(t('themesNoRoom'));
+            draw();
+            return false;
+        };
         const edit = (fn) => {
+            if (!room()) {
+                return;
+            }
             const first = c.builtin && !c.builtin.colours;
             if (first) { // a built-in theme's first change: its own colours copied
                 c.builtin.colours = [...TH.BUILTIN[themePick.builtin].colours];
@@ -181,6 +193,9 @@ export function viewThemes(main) {
             el('div', {class: 'section'},
                 el('div', {class: 'fields'}, ...head,
                     field(t('themeKind'), select([[1, t('themeDark')], [0, t('themeLight')]], c.dark ? 1 : 0, (v) => {
+                        if (!room()) {
+                            return;
+                        }
                         if (c.builtin && !c.builtin.colours) {
                             c.builtin.colours = [...TH.BUILTIN[themePick.builtin].colours];
                         }
@@ -189,6 +204,9 @@ export function viewThemes(main) {
                         draw();
                     }))),
                 c.builtin ? check(t('themeHide'), c.builtin.hidden, (v) => {
+                    if (!room()) {
+                        return;
+                    }
                     const shown = TH.BUILTIN.filter((b, id) => !th.builtin[id].hidden).length;
                     if (v && shown <= 1 && !th.user.length) {
                         toast(t('themeLastShown'));

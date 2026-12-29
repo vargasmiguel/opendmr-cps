@@ -499,6 +499,7 @@ export const LANG = {
         themesMine: '我的主题',
         themesNoneYet: '还没有。点「新建主题」或「复制为新主题」。',
         themesFull: '最多 8 个自己的主题',
+        themesNoRoom: '没有位置再改一个主题：删掉一个自己的，或恢复一个自带的',
         themeNew: '新建主题',
         themesFactory: '全部恢复出厂',
         themesFactoryAsk: '自带主题恢复原来的颜色并全部显示，删除你自己的主题？写入电台后生效。',

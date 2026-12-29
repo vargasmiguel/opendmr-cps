@@ -468,6 +468,7 @@ export const LANG = {
         themesMine: 'Mis temas',
         themesNoneYet: 'Ninguno aún: pulsa Nuevo tema o Copiar como tema nuevo.',
         themesFull: '8 temas propios como máximo',
+        themesNoRoom: 'No hay sitio para otro tema cambiado: borra uno tuyo o restaura uno incorporado',
         themeNew: 'Nuevo tema',
         themesFactory: 'Todo a los valores de fábrica',
         themesFactoryAsk: '¿Devolver a los temas incorporados sus colores, mostrarlos todos y borrar tus temas? Se aplica al escribirlo en la radio.',

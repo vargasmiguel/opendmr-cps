@@ -499,6 +499,7 @@ export const LANG = {
         themesMine: 'My themes',
         themesNoneYet: 'None yet: click New theme or Copy as a new theme.',
         themesFull: '8 themes of your own at most',
+        themesNoRoom: 'No room for another changed theme: delete one of yours or put a built-in one back',
         themeNew: 'New theme',
         themesFactory: 'All back to the factory',
         themesFactoryAsk: 'Give the built-in themes their own colours back, show them all and delete your own themes? It takes effect once written to the radio.',
