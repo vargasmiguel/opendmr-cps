@@ -653,7 +653,7 @@ export const LANG = {
         addonRemoved: 'Removed',
         addonCancelled: 'Cancelled: no add-on was touched',
         addonNothing: 'The radio already is as ticked',
-        addonWhileOpen: 'On the radio they are in Tools -> Add-ons. With one open the radio does not receive DMR, YSF or the other digital modes until you leave it; FM is still heard.',
+        addonWhileOpen: 'On the radio they are in Tools -> Add-ons. With SSTV or TETRA open the radio does not receive DMR, YSF or the other digital modes until you leave it. With the others open it goes on receiving.',
         addonOpenFlasher: 'Open the flasher',
         addonOpenPage: 'Open Add-ons',
         addonFlasherSub: 'Games, satellites, SSTV and other features installed separately',

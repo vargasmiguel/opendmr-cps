@@ -653,7 +653,7 @@ export const LANG = {
         addonRemoved: '已删除',
         addonCancelled: '已取消：扩展没有改动',
         addonNothing: '电台已经和勾选的一致',
-        addonWhileOpen: '在电台的 工具 -> 扩展 里打开。扩展打开时，电台不接收 DMR、YSF 等数字模式，退出后恢复；FM 仍可收听。',
+        addonWhileOpen: '在电台的 工具 -> 扩展 里打开。打开 SSTV 或 TETRA 时，电台不接收 DMR、YSF 等数字模式，退出后恢复；打开其他扩展时照常接收。',
         addonOpenFlasher: '打开刷写页面',
         addonOpenPage: '打开扩展页面',
         addonFlasherSub: '游戏、卫星、SSTV 等单独安装的功能',

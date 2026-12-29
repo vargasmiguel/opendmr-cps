@@ -622,7 +622,7 @@ export const LANG = {
         addonRemoved: 'Quitados',
         addonCancelled: 'Cancelado: no se tocó ningún complemento',
         addonNothing: 'La radio ya está como lo marcaste',
-        addonWhileOpen: 'En la radio están en Herramientas → Complementos. Con uno abierto, la radio no recibe DMR, YSF ni los demás modos digitales hasta que sales; FM se sigue oyendo.',
+        addonWhileOpen: 'En la radio están en Herramientas → Complementos. Con SSTV o TETRA abiertos, la radio no recibe DMR, YSF ni los demás modos digitales hasta que sales. Con los demás abiertos sigue recibiendo.',
         addonOpenFlasher: 'Ir al flasher',
         addonOpenPage: 'Ir a Complementos',
         addonFlasherSub: 'Juegos, satélites, SSTV y otras funciones que se instalan aparte',

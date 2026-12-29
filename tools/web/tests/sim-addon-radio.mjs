@@ -5,7 +5,7 @@ import {crc32} from '../../../js/codeplug/oddb.js';
 
 export const STORE = 0x4BF000;
 export const STORE_SIZE = 0x40000;
-export const REGIONS = [{address: 0x44400, size: 0x12B24}, {address: 0x20000, size: 0x2000}];
+export const REGIONS = [{address: 0x44400, size: 0x12B24}, {address: 0x3F400, size: 0x5000}];
 const SECTOR = 4096;
 
 export function le(...fields) { // [size, value] ...
