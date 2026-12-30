@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0-pascal
+
+- **Add-ons**, **Flasher** and **Languages** pages: the last published version is downloaded by itself when one of them is
+  opened, from the `publicado` branch of vargasmiguel/OpenDMR: nothing to download or unzip before. Each file's size and
+  SHA-256 are checked; an incomplete or changed one is never used.
+- A folder still works, for a computer without internet, and the pages say how: the whole unzipped package, not the zip nor
+  single files. **Use the last published** goes back to the downloaded one.
+- The package's Spanish is ready on the Languages page, without choosing its folder again.
+
 ## 0.20.0-pascal
 
 - The interface, the guides and this file in Spanish and English only: the Chinese and Russian ones are out. A browser

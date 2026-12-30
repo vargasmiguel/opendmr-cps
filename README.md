@@ -11,7 +11,7 @@ los canales, instala el firmware y los complementos, y hace la copia de segurida
 Es la versión de HJ6MVV de [OpenDMR CPS](https://github.com/va3bpf/opendmr-cps), de VA3BPF. También parte de la versión
 Peperina, de LU8HPA (Pablo). Pascal es el Boston terrier que le da nombre.
 
-Versión actual: **0.20.0-pascal** ([cambios, en inglés](CHANGELOG.md)).
+Versión actual: **0.21.0-pascal** ([cambios, en inglés](CHANGELOG.md)).
 
 ## Cómo se usa
 
@@ -35,7 +35,7 @@ Versión actual: **0.20.0-pascal** ([cambios, en inglés](CHANGELOG.md)).
 - **IDs DMR**: la base de datos de radioid.net, por países, para ver el indicativo y el nombre de quien llama.
 - **Mensajes**: edita los textos rápidos y lee, borra o exporta los recibidos y los enviados.
 - **CSV**: importa y exporta en el formato del CPS de OpenGD77 ([cómo](docs/csv.md)).
-- **Idiomas**: escribe en la radio el español para sus menús.
+- **Idiomas**: escribe en la radio el español para sus menús. Viene con el paquete.
 - Interfaz en español e inglés, con aspecto claro u oscuro.
 
 Escribir en la radio solo cambia lo que editaste. Los demás ajustes quedan como están.
@@ -47,6 +47,10 @@ Escribir en la radio solo cambia lo que editaste. Los demás ajustes quedan como
 Satélites, SSTV, TETRA, ACARS, hotspot, juegos y otros. Marca los que quieras tener: la página muestra el espacio que ocupan,
 y un solo botón actualiza el firmware y los instala o los quita.
 
+El CPS descarga solo la última versión publicada (firmware, complementos y español) de la rama
+[`publicado`](https://github.com/vargasmiguel/OpenDMR/tree/publicado) del firmware, y comprueba cada archivo con su SHA-256. Sin
+internet, usa **Elegir carpeta…** con el paquete completo ya descargado y descomprimido.
+
 ### Temas
 
 ![La página Temas, con Pascal Noche](docs/img/temas.png)
@@ -56,7 +60,7 @@ tuyos, hasta ocho, y ver cómo quedan en las pantallas de la radio.
 
 ## Flasher y copias de seguridad
 
-La página **Flasher** usa el puerto conectado y la carpeta descomprimida del paquete. De ahí salen el firmware (`opendmr.bin`),
+La página **Flasher** usa el puerto conectado y el mismo paquete: la última versión publicada o una carpeta. De ahí salen el firmware (`opendmr.bin`),
 sus datos (`opendmr_data.bin`) y los dos programas que carga en la RAM de la radio (`updater.bin` y `dumper.bin`), así que
 siempre son de la misma versión. También acepta las carpetas de OpenDMR y de Peperina.
 

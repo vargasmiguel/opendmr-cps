@@ -6,7 +6,8 @@ import {t} from '../../i18n.js';
 import {icon} from '../../icons.js';
 import {currentRelease} from '../../radio/assets.js';
 import {button, dialog, download, el, pageHead, pickFiles, progress, status, timeStamp, toast} from '../dom.js';
-import {app, beginTransfer, endTransfer, online, pickRelease, render, setConnected} from '../state.js';
+import {autoLatest, releaseRows} from '../release.js';
+import {app, beginTransfer, endTransfer, online, render, setConnected} from '../state.js';
 
 const BOOT_MS = 45000; // the radio back after an update
 
@@ -353,6 +354,7 @@ function roomView(p) {
 }
 
 export function viewAddons(main) {
+    autoLatest();
     if (online() && !app.radioAddons && !working && !app.busy) {
         refresh();
     }
@@ -399,16 +401,10 @@ export function viewAddons(main) {
                     app.radioAddons = null;
                     refresh();
                 }}, icon('scan'), t('langReadRadio')) : null),
-            el('div', {class: 'fl-status-row'},
-                el('span', {class: 'fl-status-label'}, t('flStepFolder')),
-                el('span', {class: 'fl-status-value' + (release ? '' : ' muted')}, release
-                    ? `${release.name} · ${fill('addonCount', {n: folder().files.size})}` : t('addonFolderSub')),
-                el('div', {class: 'fl-actions'},
-                    el('button', {class: release ? '' : 'primary', disabled: busy,
-                        onclick: () => pickFiles({folder: true}, pickRelease)},
-                    icon('open'), t(release ? 'flChange' : 'flPickRelease')),
-                    el('button', {class: 'ghost', disabled: busy,
-                        onclick: () => pickFiles({accept: '.mod', multiple: true}, pickLoose)}, t('addonPickFiles'))))),
+            ...releaseRows({busy,
+                detail: release ? `${release.name} · ${fill('addonCount', {n: folder().files.size})}` : '',
+                more: el('button', {class: 'ghost', disabled: busy,
+                    onclick: () => pickFiles({accept: '.mod', multiple: true}, pickLoose)}, t('addonPickFiles'))})),
         roomView(p),
         el('div', {class: 'id-write addon-go'},
             el('button', {class: 'primary', id: 'addonApply', disabled: !ready, onclick: apply}, icon('upload'),

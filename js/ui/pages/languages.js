@@ -5,12 +5,15 @@ import * as ODDB from '../../codeplug/oddb.js';
 import {t} from '../../i18n.js';
 import {icon} from '../../icons.js';
 import {$, button, check, el, iconButton, pageHead, pickFiles, progress, status, toast} from '../dom.js';
+import {currentRelease} from '../../radio/assets.js';
+import {autoLatest} from '../release.js';
 import {app, linkFree, online, render, setConnected} from '../state.js';
 
 /* ---- the radio's interface languages and fonts (OpenDMR docs/i18n.md) ---- */
 
 // The files the user chose (the package's languages folder: es.json ..., fonts, or single files). {languages: [{file, doc, errors, warnings, ticked}], fonts: [{file, bytes, name, error}]}
 let langSet = null;
+let langFrom = null; // the release `langSet` came with; 'user': files chosen here
 let langBusy = false;
 
 function loadLangFiles(files) { // {file name: Uint8Array}
@@ -47,6 +50,7 @@ async function pickLangFiles(fileList) {
         }
     }
     langSet = loadLangFiles(files);
+    langFrom = 'user';
     render();
 }
 
@@ -245,8 +249,11 @@ async function deleteFromRadio(kind, what) {
 }
 
 export function viewLanguages(main) {
-    if (!langSet) {
-        langSet = loadLangFiles({}); // the user chooses the package's languages folder
+    autoLatest();
+    const release = currentRelease();
+    if (!langSet || (langFrom !== 'user' && langFrom !== release && !langBusy)) { // the package's, or none yet
+        langSet = loadLangFiles(Object.fromEntries((release?.languages ?? []).map((f) => [f.file, f.bytes])));
+        langFrom = release;
     }
     if (online() && !app.radioLangs && !langBusy && !app.busy) {
         refreshRadioLangs();

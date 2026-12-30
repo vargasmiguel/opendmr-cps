@@ -18,9 +18,10 @@ const FILES = {
     version: 'VERSION.txt',
 };
 const ADDON = /(^|\/)addons\/([^/]+\.mod)$/i; // the installable add-ons beside the firmware (OpenDMR docs/addons.md)
+const LANGUAGE = /(^|\/)idiomas\/([^/]+\.(?:json|bin))$/i; // the radio's menu languages
 
 let release = null; // {name, version, firmwareName, dataName, files: {firmware, data (or null), updater, dumper}: Uint8Array,
-                    //  addons: [{file, bytes}]}
+                    //  addons and languages: [{file, bytes}], source: 'latest' or 'folder' (flasher.js)}
 
 export class ReleaseMissing extends Error {}
 
@@ -58,15 +59,20 @@ export async function setRelease(fileList) {
         version = (text.match(/^(?:OpenDMR|Peperina|Pascal)\s+v?(\S+)/m) || [])[1] || '';
     }
     const addons = [];
+    const languages = [];
     for (const file of Array.from(fileList)) {
         const path = (file.webkitRelativePath || file.path || file.name).replaceAll('\\', '/');
         const m = ADDON.exec(path);
         if (m && path.slice(0, m.index) === top) {
             addons.push({file: m[2], bytes: await bytes(file)});
         }
+        const l = LANGUAGE.exec(path);
+        if (l && path.slice(0, l.index) === top) {
+            languages.push({file: l[2], bytes: await bytes(file)});
+        }
     }
     release = {name: top.split('/').pop() || 'OpenDMR', version, firmwareName: found.firmwareName,
-        dataName: found.dataName || null, files, addons};
+        dataName: found.dataName || null, files, addons, languages};
     return release;
 }
 

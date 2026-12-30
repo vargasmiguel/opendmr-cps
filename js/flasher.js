@@ -1,7 +1,7 @@
 // The flasher page: updating OpenDMR, installing it on a stock radio, the radio's backups and the way back to the stock
 // firmware, one task at a time with its steps. The update is OpenDMR's tools/debug/fw_update.py in the browser; the
 // backups and the bootloader writes are its tools/backup/dm32_dump.py (radio off, then switched on). The firmware and
-// the two programs the radio runs for these come from the OpenDMR release folder the user chooses (radio/assets.js);
+// the two programs the radio runs for these come from the last published package or a folder (ui/release.js);
 // the port and its speed are the page's (the toolbar), lent to each step.
 //
 // Everything it does goes to the page's log, with the time, so a session can be read back or saved and sent.
@@ -12,6 +12,7 @@ import {Updater, prepareImage, prepareData, isDataFile} from './radio/updater.js
 import {Bootloader, CHIP_DATA, CHIP_PROGRAM} from './radio/bootloader.js';
 import {setRelease, currentRelease, ReleaseMissing} from './radio/assets.js';
 import {crc32} from './codeplug/oddb.js';
+import {autoLatest, releaseRows} from './ui/release.js';
 
 const PROGRAM_SIZE = 1 << 20;          // the GD25Q80
 const DATA_SIZE = 16 << 20;            // the 25Q128
@@ -386,9 +387,11 @@ export function createFlasher(deps) {
 
     /* ---- the release folder ---- */
 
-    async function pickRelease(files) {
+    async function pickRelease(files, source = 'folder') { // true: in use
+        let good = false;
         try {
             const release = await setRelease(files);
+            release.source = source;
             const data = release.files.data ? prepareData(release.files.data) : null;
             state.firmware = {name: data ? `${release.firmwareName} + ${release.dataName}` : release.firmwareName,
                 firmwareName: release.firmwareName, dataName: release.dataName,
@@ -397,31 +400,32 @@ export function createFlasher(deps) {
             state.finished = {};
             logLine(`${t('flRelease')}: ${release.name} · ${release.firmwareName} ${kb(state.firmware.size)}` +
                 (data ? ` · ${release.dataName} ${kb(release.files.data.length)}` : ''), 'ok');
+            good = true;
         } catch (e) {
             const text = (e instanceof ReleaseMissing) ? `${t('flReleaseMissing')}: ${e.message}` : e.message;
             logLine(t('error') + ': ' + text, 'bad');
             toast(t('error') + ': ' + text, 8000);
         }
         rerender();
+        return good;
     }
 
     /* ---- the page ---- */
 
     function view(main) {
-        const filePicker = (accept, onFile, directory = false, multiple = false) => {
-            const input = el('input', directory ? {type: 'file', webkitdirectory: true, hidden: true}
-                : {type: 'file', accept, hidden: true, multiple});
+        autoLatest();
+        const filePicker = (accept, onFile, multiple = false) => {
+            const input = el('input', {type: 'file', accept, hidden: true, multiple});
             input.addEventListener('change', async () => {
                 const files = input.files;
                 if (files?.length) {
-                    await onFile((directory || multiple) ? files : files[0]);
+                    await onFile(multiple ? files : files[0]);
                 }
                 input.value = '';
             });
             main.append(input);
             return () => input.click();
         };
-        const chooseFolder = filePicker('', pickRelease, true);
         const chooseFirmware = filePicker('.bin,application/octet-stream', async (files) => {
             try {
                 await pickFirmware(files);
@@ -432,7 +436,7 @@ export function createFlasher(deps) {
                 toast(t('error') + ': ' + e.message, 8000);
             }
             rerender();
-        }, false, true);
+        }, true);
         // a backup file chosen goes back to its chip at once (the program flash one: back to the stock firmware)
         const restorePicker = (chip) => filePicker('.bin,application/octet-stream', async (file) => {
             const data = new Uint8Array(await file.arrayBuffer());
@@ -536,18 +540,14 @@ export function createFlasher(deps) {
             (state.logBox = el('div', {class: 'fl-log', role: 'log', 'aria-live': 'polite'}, state.log.length
                 ? state.log.map(logRow) : el('div', {class: 'fl-log-empty'}, t('flLogEmpty')))));
 
-        // what every task works with: the radio on the page's port, and the OpenDMR release folder
+        // what every task works with: the radio on the page's port, and the package
         const status = el('div', {class: 'fl-status'},
             el('div', {class: 'fl-status-row'},
                 el('span', {class: 'fl-status-label'}, t('flRadioNow')),
                 el('span', {class: 'fl-status-value' + (radio ? '' : ' muted')}, !link?.connected
                     ? t('flRadioNotConnected') : radio ? `${t('flFirmware')} ${radio.git || ''}` : t('flRadioNoAnswer'))),
-            el('div', {class: 'fl-status-row'},
-                el('span', {class: 'fl-status-label'}, t('flStepFolder')),
-                el('span', {class: 'fl-status-value' + (release ? '' : ' muted')}, release
-                    ? `${release.name} · ${release.firmwareName} ${kb(release.files.firmware.length)}`
-                    : t('flStepFolderSub')),
-                button(release ? t('flChange') : t('flPickRelease'), 'open', chooseFolder, {primary: !release})));
+            ...releaseRows({busy,
+                detail: release ? `${release.name} · ${release.firmwareName} ${kb(release.files.firmware.length)}` : ''}));
 
         // the steps scroll (the advanced fold opened, a small window); the log stays under them, always in sight
         main.append(pageHead(t('flasher')), el('div', {class: 'fl-scroll'},

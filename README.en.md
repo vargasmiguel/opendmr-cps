@@ -11,7 +11,7 @@ install: it programs the channels, installs the firmware and its add-ons, and ba
 It is HJ6MVV's version of [OpenDMR CPS](https://github.com/va3bpf/opendmr-cps), by VA3BPF. It also builds on the Peperina
 version, by LU8HPA (Pablo). Pascal is the Boston terrier it is named after.
 
-Current version: **0.20.0-pascal** ([changelog](CHANGELOG.md)).
+Current version: **0.21.0-pascal** ([changelog](CHANGELOG.md)).
 
 ## Use
 
@@ -34,7 +34,7 @@ Current version: **0.20.0-pascal** ([changelog](CHANGELOG.md)).
 - **DMR IDs**: radioid.net's database, by country, to see callers' callsigns and names.
 - **Messages**: edit the quick texts, and read, delete or export the inbox and the outbox.
 - **CSV**: import and export in the OpenGD77 CPS's format ([how](docs/csv.en.md)).
-- **Languages**: write Spanish to the radio for its menus.
+- **Languages**: write Spanish to the radio for its menus. It comes with the package.
 - Interface in English and Spanish, light or dark.
 
 A write changes only what you edited. The radio's other settings stay as they are.
@@ -46,6 +46,10 @@ A write changes only what you edited. The radio's other settings stay as they ar
 Satellites, SSTV, TETRA, ACARS, hotspot, games and more. Tick the ones you want: the page shows the room they take, and one
 button updates the firmware and installs or removes them.
 
+The CPS downloads the last published version (firmware, add-ons and Spanish) by itself, from the firmware's
+[`publicado`](https://github.com/vargasmiguel/OpenDMR/tree/publicado) branch, and checks each file against its SHA-256. Without
+internet, use **Choose folder…** with the whole package, downloaded and unzipped before.
+
 ### Themes
 
 ![The Themes page, with Pascal Noche](docs/img/themes.png)
@@ -55,7 +59,7 @@ eight, and see them on the radio's screens.
 
 ## Flasher and backups
 
-The **Flasher** page uses the connected port and the package's unzipped folder. The firmware (`opendmr.bin`), its data
+The **Flasher** page uses the connected port and the same package: the last published version or a folder. The firmware (`opendmr.bin`), its data
 (`opendmr_data.bin`) and the two programs it loads into the radio's RAM (`updater.bin` and `dumper.bin`) all come from it, so
 they always belong to the same version. It takes OpenDMR and Peperina folders too.
 
