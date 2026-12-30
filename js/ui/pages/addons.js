@@ -160,8 +160,8 @@ async function askForeign(store) { // data that isn't add-ons where they go: a c
 
 async function askFirmware(p) {
     const lines = [`${t('flFirmware')}: ${currentRelease().name}`,
-        p.write.length ? `${t('addonInstall')}: ${p.write.map((r) => r.file.info.name).join(', ')}` : null,
-        p.remove.length ? `${t('addonRemove')}: ${p.remove.map((r) => r.there.name).join(', ')}` : null];
+        p.write.length ? `${t('addonInstall')}: ${p.write.map((r) => nameOf(r.file.info)).join(', ')}` : null,
+        p.remove.length ? `${t('addonRemove')}: ${p.remove.map((r) => nameOf(r.there)).join(', ')}` : null];
     return dialog(t('addonGoFirmware'), el('div', {}, lines.filter(Boolean).map((l) => el('p', {}, l)),
         el('p', {class: 'id-warn'}, t('addonBackupFirst'))),
     [[t('cancel'), 'no'], [t('addonDoBackup'), 'backup'], [t('addonGoAhead'), 'yes', 'primary']]);
@@ -215,6 +215,8 @@ async function apply() {
     const wanted = new Map(p.on.map((r) => [r.id, r.file?.bytes ?? null]));
     let transfer = false;
     let changed = null;
+    const names = new Map([...found(), ...[...catalog().values()].map((f) => f.info)].map((a) => [a.name, nameOf(a)]));
+    const said = (list) => list.map((name) => names.get(name) ?? name).join(', '); // as the page calls them
     const old = p.leftovers.map((a) => a.name);
     try {
         if (p.firmware) {
@@ -245,8 +247,8 @@ async function apply() {
         changed = await store.apply(wanted, () => askForeign(store));
         const removed = changed?.removed.filter((name) => !old.includes(name)) ?? [];
         outcome = changed ? {text: [t('addonDone'),
-            changed.installed.length ? `${t('addonInstalled')}: ${changed.installed.join(', ')}.` : null,
-            removed.length ? `${t('addonRemoved')}: ${removed.join(', ')}.` : null]
+            changed.installed.length ? `${t('addonInstalled')}: ${said(changed.installed)}.` : null,
+            removed.length ? `${t('addonRemoved')}: ${said(removed)}.` : null]
             .filter(Boolean).join(' ')} : {text: t('addonCancelled')};
     } catch (e) {
         outcome = {text: `${t('error')}: ${errorText(e)}`, bad: true};

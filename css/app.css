@@ -617,7 +617,7 @@ button.more { margin: 6px 4px; width: calc(100% - 8px); justify-content: center;
 /* the flasher's log: the time in its column, the lines wrapping, its own scroll */
 /* the steps as tall as they need (scrolling once the log is down to its minimum), the log the rest */
 .fl-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; }
-.fl-log-panel { flex: 1 1 auto; min-height: 200px; display: flex; flex-direction: column; padding: 14px 20px 16px; }
+.fl-log-panel { flex: 1 0 170px; min-height: 0; display: flex; flex-direction: column; padding: 14px 20px 16px; }
 .fl-log-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     margin-bottom: 8px; }
 .fl-log-head .card-title { margin: 0; display: flex; align-items: center; gap: 8px; }

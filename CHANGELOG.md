@@ -1,5 +1,10 @@
 # Changelog / 版本记录
 
+## 0.17.1-pascal
+
+- **Add-ons** page: the result and the question before installing name the add-ons as the list does.
+- **Flasher** page: in a low window the log leaves the steps in sight.
+
 ## 0.17.0-pascal
 
 - A **start page**: Pascal, HJ6MVV and the ways in (the DM-32, a saved file, the add-ons, the flasher). The mark at the
