@@ -16,7 +16,7 @@ let bootDither = true;
 
 function bootImageCard() {
     const canvas = el('canvas', {class: 'theme-screen', width: BOOT.BOOT_WIDTH, height: BOOT.BOOT_HEIGHT,
-        style: 'width:180px;height:240px;border-radius:8px;border:1px solid var(--border);display:block;margin:8px 0'});
+        style: 'width:180px;height:240px;border-radius:8px;border:1px solid var(--line);display:block;margin:8px 0'});
     const tag = el('span', {class: 'tag', style: 'margin-left:8px'});
     const presetBtn = button(t('bootImagePresetLogo'), null, () => {
         bootSourceImage = null;

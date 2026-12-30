@@ -3,11 +3,13 @@
 import {Codeplug} from './codeplug/codeplug.js';
 import {createFlasher} from './flasher.js';
 import {applyTexts, language, languages, setLanguage, t} from './i18n.js';
+import {badge} from './brand.js';
 import {applyIcons} from './icons.js';
 import {RadioLink} from './radio/link.js';
 import {VERSION} from './version.js';
 import {$, el, fitTopbar, pageHead, progress, status, toast} from './ui/dom.js';
 import {exportCsv, importCsv, openFile, saveFile} from './ui/files.js';
+import {nextLook, showLook} from './ui/look.js';
 import {viewAddons} from './ui/pages/addons.js';
 import {viewAprs} from './ui/pages/aprs.js';
 import {viewChannels, viewVfo} from './ui/pages/channels.js';
@@ -22,6 +24,7 @@ import {viewRadioSettings} from './ui/pages/radio_settings.js';
 import {viewSatellites} from './ui/pages/satellites.js';
 import {viewSms} from './ui/pages/sms.js';
 import {viewThemes} from './ui/pages/themes.js';
+import {viewStart} from './ui/start.js';
 import {connect, readRadio, refreshRadio, speedSelect, speedTitle, writeRadio} from './ui/radio.js';
 import {app, checkUnsaved, linkFree, markKept, setConnected, setHooks, watchUnsaved} from './ui/state.js';
 
@@ -38,8 +41,39 @@ function counts() {
     $('countSms').textContent = app.codeplug.sms.inbox.length || '';
 }
 
+// The start page and back: the page the user was on is kept
+let lastTab = 'channels';
+
+const startActions = {
+    enter: (tab) => {
+        app.tab = tab ?? lastTab;
+        render();
+    },
+    openFile: () => $('fileInput').click(),
+    speak: (code) => {
+        $('selLang').value = code;
+        speak(code);
+    },
+};
+
 function render() {
     counts();
+    const start = app.tab === 'start';
+    const wasStart = !$('start').hidden;
+    document.body.classList.toggle('at-start', start);
+    $('start').hidden = !start;
+    if (start) {
+        $('content').replaceChildren();
+        viewStart($('start'), startActions);
+        checkUnsaved();
+        return;
+    }
+    lastTab = app.tab;
+    if (wasStart) {
+        $('start').replaceChildren();
+        showLook($('btnLook'));
+        fitTopbar(); // it could not be measured under the start page
+    }
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === app.tab));
     const main = $('content');
     main.replaceChildren();
@@ -79,10 +113,55 @@ app.flasher = createFlasher({
 
 /* ---- start ---- */
 
+function speak(code) {
+    setLanguage(code);
+    applyTexts();
+    tabTitles();
+    speedTitle();
+    showLook($('btnLook'));
+    fitTopbar();
+    render();
+}
+
+// The tabs' names as tooltips: in a narrow window only their icons show
+function tabTitles() {
+    document.querySelectorAll('.tab').forEach((b) => (b.title = t(b.querySelector('[data-i18n]').dataset.i18n)));
+    $('btnStart').title = t('startBack');
+}
+
 function init() {
-    document.querySelector('.side-foot').textContent = 'Pascal CPS · v' + VERSION;
+    $('version').textContent = 'Pascal CPS v' + VERSION;
+    document.querySelector('.brand-mark').append(badge('brand-dog'));
     applyIcons();
     applyTexts();
+    tabTitles();
+    if (location.hash.startsWith('#instalar')) { // from the web page, with the add-ons chosen there
+        app.tab = 'addons';
+    }
+    $('btnStart').addEventListener('click', () => {
+        if (app.busy || app.flasher.isBusy()) { // its progress stays in sight
+            toast(t('flBusy'));
+            return;
+        }
+        app.tab = 'start';
+        render();
+    });
+    $('btnLook').addEventListener('click', () => {
+        nextLook();
+        showLook($('btnLook'));
+    });
+    showLook($('btnLook'));
+    const menu = document.querySelector('.menu');
+    document.addEventListener('click', (e) => {
+        if (menu.open && (!menu.contains(e.target) || e.target.closest('.menu-box button'))) {
+            menu.open = false;
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            menu.open = false;
+        }
+    });
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
         app.tab = b.dataset.tab;
         render();
@@ -120,13 +199,7 @@ function init() {
     const selLang = $('selLang');
     selLang.replaceChildren(...languages().map(({code, name}) => el('option', {value: code}, name)));
     selLang.value = language();
-    selLang.addEventListener('change', () => {
-        setLanguage(selLang.value);
-        applyTexts();
-        speedTitle();
-        fitTopbar();
-        render();
-    });
+    selLang.addEventListener('change', () => speak(selLang.value));
     window.addEventListener('resize', fitTopbar);
     fitTopbar();
     watchUnsaved();

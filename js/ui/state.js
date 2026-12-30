@@ -11,7 +11,7 @@ export const app = {
     codeplug: new Codeplug(),
     link: null,
     radioImage: null, // the image as last read from the radio (or written to it): sectors with its CRC need no read
-    tab: 'channels',
+    tab: 'start',
     selectedChannel: null, // the channel being edited
     selectedVfo: 0,
     radio: null, // what the connected radio reports (link.js radioInfo)
@@ -129,6 +129,11 @@ export function setConnected(on) {
         app.radioAddons = null;
         showRadio();
         status(t('notConnected'));
+    }
+    if (on && app.tab === 'start') { // connected from outside the start page: to the editor
+        app.tab = 'channels';
+        render();
+        return;
     }
     if (app.tab === 'dmrIds' || app.tab === 'debug' || app.tab === 'languages' || app.tab === 'flasher' || app.tab === 'addons') { // their buttons and "not connected" follow the link (debug: its status)
         render();

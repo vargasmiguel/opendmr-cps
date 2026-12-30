@@ -18,37 +18,53 @@
                 wants.map((w) => find(w.toLowerCase())).find((c) => c) ?? 'en';
         })([/* the codes of js/lang/ */]);
     </script>
+    <script>
+        // Light or dark, when chosen here (js/ui/look.js); else the system's
+        try {
+            document.documentElement.dataset.look = localStorage.getItem('look') ?? 'auto';
+        } catch (e) {
+            // private window
+        }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pascal CPS</title>
     <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<section class="start" id="start" hidden></section>
+
 <header class="topbar">
     <div class="topbar-row topbar-main">
-        <div class="brand">
-            <div class="brand-mark">DM</div>
-            <div><span data-i18n="title">Pascal CPS</span><br><small>Baofeng DM-32 · <span data-i18n="basedOn">based on OpenDMR</span></small></div>
-        </div>
+        <button id="btnStart" class="brand ghost">
+            <span class="brand-mark"></span>
+            <span class="brand-text"><b data-i18n="title">Pascal CPS</b><small>Baofeng DM-32</small></span>
+        </button>
         <div class="group">
             <button id="btnNew" class="ghost" data-icon="new"><span data-i18n="newCodeplug">New</span></button>
             <button id="btnOpen" class="ghost" data-icon="open"><span data-i18n="openFile">Open file</span></button>
             <button id="btnSave" class="ghost" data-icon="save"><span data-i18n="saveFile">Save file</span></button>
-            <button id="btnCsvImport" class="ghost" data-icon="open" title="Channels.csv, Zones.csv, Contacts.csv, TG_Lists.csv, APRS.csv"><span data-i18n="csvImportButton">Import CSV</span></button>
-            <button id="btnCsvExport" class="ghost" data-icon="save" title="Channels.csv, Zones.csv, Contacts.csv, TG_Lists.csv, APRS.csv (zip)"><span data-i18n="csvExportButton">Export CSV</span></button>
+            <details class="menu">
+                <summary data-icon="more"><span data-i18n="moreTools">More</span></summary>
+                <div class="menu-box">
+                    <button id="btnCsvImport" class="ghost" data-icon="open" title="Channels.csv, Zones.csv, Contacts.csv, TG_Lists.csv, APRS.csv"><span data-i18n="csvImportButton">Import CSV</span></button>
+                    <button id="btnCsvExport" class="ghost" data-icon="save" title="Channels.csv, Zones.csv, Contacts.csv, TG_Lists.csv, APRS.csv (zip)"><span data-i18n="csvExportButton">Export CSV</span></button>
+                    <span id="speedBox" class="toolbar-speed">
+                        <label><input type="checkbox" id="chkSpeedAuto"> <span data-i18n="speedAuto">Auto speed</span></label>
+                        <span><input type="number" id="inpSpeed" class="toolbar-input" step="1" value="115200"> baud</span>
+                    </span>
+                </div>
+            </details>
         </div>
     </div>
     <div class="topbar-row topbar-actions">
         <div class="group">
-            <span id="speedBox" class="toolbar-speed">
-                <label><input type="checkbox" id="chkSpeedAuto"> <span data-i18n="speedAuto">Auto speed</span></label>
-                <input type="number" id="inpSpeed" class="toolbar-input" step="1" value="115200"> baud
-            </span>
             <button id="btnConnect" data-icon="plug"><span data-i18n="connect">Connect</span></button>
             <button id="btnRead" data-icon="download" disabled><span data-i18n="readRadio">Read radio</span></button>
             <button id="btnWrite" class="primary" data-icon="upload" disabled><span data-i18n="writeRadio">Write radio</span></button>
         </div>
         <div class="group">
             <select id="selLang" class="toolbar-select" title="Language / 语言"></select>
+            <button id="btnLook" class="ghost icon-only"></button>
         </div>
     </div>
     <input type="file" id="fileInput" accept=".opendmr" hidden>
@@ -67,7 +83,7 @@
 <div class="layout">
     <nav class="sidebar">
         <div class="side-label" data-i18n="codeplug">Codeplug</div>
-        <button class="tab active" data-tab="channels" data-icon="channels"><span data-i18n="channels">Channels</span><span class="badge" id="countChannels"></span></button>
+        <button class="tab" data-tab="channels" data-icon="channels"><span data-i18n="channels">Channels</span><span class="badge" id="countChannels"></span></button>
         <button class="tab" data-tab="zones" data-icon="zones"><span data-i18n="zones">Zones</span><span class="badge" id="countZones"></span></button>
         <button class="tab" data-tab="contacts" data-icon="contact"><span data-i18n="contacts">Contacts</span><span class="badge" id="countContacts"></span></button>
         <button class="tab" data-tab="rxGroups" data-icon="group"><span data-i18n="rxGroups">TG lists</span><span class="badge" id="countRxGroups"></span></button>
@@ -75,16 +91,18 @@
         <button class="tab" data-tab="vfo" data-icon="vfo"><span data-i18n="vfo">VFO</span></button>
         <button class="tab" data-tab="lockouts" data-icon="scan"><span data-i18n="scanLockouts">Scan lockouts</span><span class="badge" id="countLockouts"></span></button>
         <button class="tab" data-tab="sms" data-icon="mail"><span data-i18n="sms">Messages</span><span class="badge" id="countSms"></span></button>
+        <div class="side-label" data-i18n="groupRadio">Radio</div>
+        <button class="tab" data-tab="general" data-icon="settings"><span data-i18n="general">General</span></button>
+        <button class="tab" data-tab="radioSettings" data-icon="sliders"><span data-i18n="radioSettings">Radio settings</span></button>
         <button class="tab" data-tab="satellites" data-icon="satellite"><span data-i18n="satellites">Satellites</span><span class="badge" id="countSatellites"></span></button>
         <button class="tab" data-tab="dmrIds" data-icon="globe"><span data-i18n="dmrIds">DMR IDs</span></button>
         <button class="tab" data-tab="languages" data-icon="lang"><span data-i18n="languages">Languages</span></button>
         <button class="tab" data-tab="themes" data-icon="palette"><span data-i18n="themes">Themes</span></button>
-        <button class="tab" data-tab="radioSettings" data-icon="sliders"><span data-i18n="radioSettings">Radio settings</span></button>
-        <button class="tab" data-tab="debug" data-icon="search"><span data-i18n="debug">Debug</span></button>
-        <button class="tab" data-tab="general" data-icon="settings"><span data-i18n="general">General</span></button>
+        <div class="side-label" data-i18n="groupFirmware">Firmware</div>
         <button class="tab" data-tab="addons" data-icon="puzzle"><span data-i18n="addons">Add-ons</span></button>
         <button class="tab" data-tab="flasher" data-icon="chip"><span data-i18n="flasher">Flasher</span></button>
-        <div class="side-foot">Pascal CPS · v0.1</div>
+        <button class="tab" data-tab="debug" data-icon="search"><span data-i18n="debug">Debug</span></button>
+        <div class="side-foot"><span id="version">Pascal CPS</span><span data-i18n="credits">Based on OpenDMR</span></div>
     </nav>
     <main id="content"></main>
 </div>

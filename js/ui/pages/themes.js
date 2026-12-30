@@ -40,11 +40,34 @@ async function drawScreen(canvas, colours, dark) {
     ctx.putImageData(img, 0, 0);
 }
 
+// The roles' texts in Spanish, by the English ones (codeplug/themes.js ROLES)
+const ROLES_ES = {
+    'Background': 'Fondo', 'The main area': 'La zona principal',
+    'Lines': 'Líneas', 'Separators, the empty part of bars': 'Separadores y la parte vacía de las barras',
+    'Unlit': 'Apagado', 'Unlit S meter segments, digits not typed yet': 'Segmentos apagados del S-meter y dígitos por escribir',
+    'Dim text': 'Texto tenue', 'The other channel in dual watch, unlit signal bars':
+        'El otro canal en doble escucha y barras de señal apagadas',
+    'Labels': 'Etiquetas', 'Zone, labels, units': 'Zona, etiquetas y unidades',
+    'Second text': 'Texto secundario', 'Frequency, talk group': 'Frecuencia y grupo',
+    'Text': 'Texto', 'Channel name, important values': 'Nombre del canal y valores importantes',
+    'Accent': 'Destacado', 'The selected row, the mode chip': 'La fila elegida y la etiqueta del modo',
+    'Receive': 'Recepción', 'Receiving, lit S meter segments': 'Al recibir y segmentos encendidos del S-meter',
+    'Transmit': 'Transmisión', 'Transmitting, S meter over S9': 'Al transmitir y S-meter por encima de S9',
+    'Warning': 'Aviso', 'Low battery, scanning': 'Batería baja y escaneo',
+    'Text on fills': 'Texto sobre color', 'Text on the receive, transmit and warning colours':
+        'Texto sobre los colores de recepción, transmisión y aviso',
+    'Text on accent': 'Texto sobre destacado', 'Text on the selected row and the mode chip':
+        'Texto en la fila elegida y en la etiqueta del modo',
+    'Panel': 'Panel', 'Status bar, list titles, bottom bar': 'Barra de estado, títulos de listas y barra inferior',
+    'Panel text': 'Texto del panel', 'Text on the panel': 'Texto sobre el panel',
+    'Panel labels': 'Etiquetas del panel', 'Labels on the panel': 'Etiquetas sobre el panel',
+};
+
 const hexColour = (c) => '#' + c.toString(16).padStart(6, '0').toUpperCase();
 
 export function viewThemes(main) {
     const builtinName = (b) => localText({en: b.name[0], zh: b.name[1], es: b.name[2]});
-    const roleText = (pair) => localText({zh: pair[0], en: pair[1]});
+    const roleText = (pair) => localText({zh: pair[0], en: pair[1], es: ROLES_ES[pair[1]]});
     const th = app.codeplug.themes;
     const changed = () => {
         app.codeplug.themesDirty = true;
@@ -202,7 +225,7 @@ export function viewThemes(main) {
                         (c.builtin ?? c.user).dark = v === '1';
                         changed();
                         draw();
-                    }))),
+                    }), {wide: true})),
                 c.builtin ? check(t('themeHide'), c.builtin.hidden, (v) => {
                     if (!room()) {
                         return;
@@ -297,8 +320,8 @@ export function viewThemes(main) {
             button(t('themeExport'), 'save', () => exportTheme(current()), 'ghost'),
             button(t('themeNew'), 'plus', () => addUser(null), 'primary')),
         el('p', {class: 'muted', style: 'margin:0 0 10px'}, t('themesIntro')),
-        el('div', {class: 'work'},
-            el('div', {class: 'card', style: 'width:250px;flex:none'}, list),
+        el('div', {class: 'work themes-work'},
+            el('div', {class: 'card'}, list),
             editor,
             el('div', {class: 'card theme-preview'}, screens, canvas,
                 el('div', {class: 'muted small'}, t('themePreviewNote')))));

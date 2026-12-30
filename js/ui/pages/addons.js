@@ -294,6 +294,29 @@ function rowState(row) { // [text, class]
     return [t('addonThere'), 'ok'];
 }
 
+// The add-on's own icon, as the radio's menu shows it (40 x 40, two pixels a byte, the opacity of white), over the
+// tile's colour; a radio's add-on the folder does not bring: a general one
+const ICON_SIDE = 40;
+
+function iconView(bytes) {
+    const at = bytes ? new DataView(bytes.buffer, bytes.byteOffset).getUint32(88, true) : 0;
+    const pixels = at ? bytes.subarray(128 + at, 128 + at + (ICON_SIDE * ICON_SIDE / 2)) : [];
+    if (pixels.length !== ICON_SIDE * ICON_SIDE / 2) {
+        return el('span', {class: 'addon-icon'}, icon('puzzle'));
+    }
+    const canvas = el('canvas', {width: ICON_SIDE, height: ICON_SIDE});
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(ICON_SIDE, ICON_SIDE);
+    pixels.forEach((b, i) => {
+        img.data.set([255, 255, 255, (b >> 4) * 17, 255, 255, 255, (b & 15) * 17], i * 8);
+    });
+    ctx.putImageData(img, 0, 0);
+    return el('span', {class: 'addon-icon'}, canvas);
+}
+
+// Its name here in the page's language; one without a translation keeps the file's
+const nameOf = (a) => (AD.KNOWN_IDS.includes(a.id) ? t('addonName_' + a.id) : a.name);
+
 function rowView(row, busy) {
     const a = row.file?.info ?? row.there;
     const [text, cls] = rowState(row);
@@ -304,9 +327,9 @@ function rowView(row, busy) {
         outcome = null;
         render();
     });
-    return el('label', {class: 'addon-row'}, box,
+    return el('label', {class: 'addon-row' + (box.checked ? ' on' : '')}, box, iconView(row.file?.bytes),
         el('div', {class: 'addon-text'},
-            el('div', {class: 'addon-name'}, a.name, el('span', {class: 'muted'}, a.version)),
+            el('div', {class: 'addon-name'}, nameOf(a), el('span', {class: 'muted'}, a.version)),
             about ? el('div', {class: 'muted'}, about) : null),
         el('div', {class: 'addon-side'},
             el('span', {class: 'addon-state ' + cls}, text),
@@ -354,7 +377,7 @@ export function viewAddons(main) {
         hint = fill('addonTooMany', {max: p.max});
     } else if (p.blocked.length) {
         const [r] = p.blocked;
-        hint = fill('addonRefused', {name: r.file.info.name, why: t(problem(r))});
+        hint = fill('addonRefused', {name: nameOf(r.file.info), why: t(problem(r))});
     } else if (radio?.info && !p.firmware && !p.write.length && !p.remove.length && !p.leftovers.length) {
         hint = t('addonNothing');
     }
@@ -385,7 +408,7 @@ export function viewAddons(main) {
                     el('button', {class: 'ghost', disabled: busy,
                         onclick: () => pickFiles({accept: '.mod', multiple: true}, pickLoose)}, t('addonPickFiles'))))),
         roomView(p),
-        el('div', {class: 'id-write'},
+        el('div', {class: 'id-write addon-go'},
             el('button', {class: 'primary', id: 'addonApply', disabled: !ready, onclick: apply}, icon('upload'),
                 t(p.firmware ? 'addonGoFirmware' : 'addonGo')),
             el('span', {class: 'muted'}, working ? t('addonDontUnplug') : (hint ?? doing)),

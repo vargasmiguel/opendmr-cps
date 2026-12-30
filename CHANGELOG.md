@@ -1,5 +1,16 @@
 # Changelog / 版本记录
 
+## 0.17.0-pascal
+
+- A **start page**: Pascal, HJ6MVV and the ways in (the DM-32, a saved file, the add-ons, the flasher). The mark at the
+  top left goes back to it. The web page opens the add-ons directly (`#instalar`).
+- New look on every page, light and dark: as the system, or chosen with the button beside the language. Errors are amber
+  with a sign, never the brand's red. Text in Atkinson Hyperlegible Next (`css/FONTS.txt`), in the page itself.
+- The pages in three groups (codeplug, radio, firmware); CSV and the cable's speed under **More**.
+- **Add-ons** page: each one's own icon and its name in the page's language. **Themes** page: fits a narrow window.
+- Spanish: every text translated.
+- Nothing changed in how the radio is read, written, backed up or flashed.
+
 ## 0.16.0-pascal
 
 - The program is called **Pascal CPS**, as its firmware; based on OpenDMR, credited in the header and on the General page.
