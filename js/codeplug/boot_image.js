@@ -121,7 +121,7 @@ export function buildDefaultBlock() {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 28px Arial, sans-serif';
-    ctx.fillText('OpenDMR', cx, 222);
+    ctx.fillText('Pascal', cx, 222);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '14px Arial, sans-serif';

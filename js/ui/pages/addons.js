@@ -338,7 +338,7 @@ export function viewAddons(main) {
     const radio = app.radioAddons;
     const radioText = !app.link?.connected ? t('flRadioNotConnected')
         : !app.radio ? t('flRadioNoAnswer')
-            : `OpenDMR ${app.radio.git || ''} · ` + (!radio ? t('addonReading') : radio.error ? `${t('error')}: ${radio.error}`
+            : `${t('flFirmware')} ${app.radio.git || ''} · ` + (!radio ? t('addonReading') : radio.error ? `${t('error')}: ${radio.error}`
                 : radio.old ? t('addonOldShort') : fill('addonCount', {n: current().length}));
     const wrong = [...folderBad, ...bad];
 

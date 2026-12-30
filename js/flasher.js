@@ -88,7 +88,7 @@ export function createFlasher(deps) {
             return;
         }
         download(`opendmr-log-${stamp()}.txt`, new TextEncoder().encode(
-            `OpenDMR CPS — flasher log\n${new Date().toString()}\n\n${logText()}`));
+            `Pascal CPS — flasher log\n${new Date().toString()}\n\n${logText()}`));
     }
 
     async function logCopy() {
@@ -481,7 +481,7 @@ export function createFlasher(deps) {
         if (task === 'update') {
             panel = [stepList([{
                 title: t('flUpdate'), done: !!state.finished.update,
-                sub: state.finished.update || (radio ? `${t('flRadioNow')}: OpenDMR ${radio.git || ''} · ${t('flUpdateSub')}`
+                sub: state.finished.update || (radio ? `${t('flRadioNow')}: ${t('flFirmware')} ${radio.git || ''} · ${t('flUpdateSub')}`
                     : t('flNeedsOpenDmr')),
                 action: button(t('flUpdate'), 'upload', () => withPort((p) => doUpdate(p, false), 'update'),
                     {primary: true, disabled: !release || !state.firmware || !radio}),
@@ -541,7 +541,7 @@ export function createFlasher(deps) {
             el('div', {class: 'fl-status-row'},
                 el('span', {class: 'fl-status-label'}, t('flRadioNow')),
                 el('span', {class: 'fl-status-value' + (radio ? '' : ' muted')}, !link?.connected
-                    ? t('flRadioNotConnected') : radio ? `OpenDMR ${radio.git || ''}` : t('flRadioNoAnswer'))),
+                    ? t('flRadioNotConnected') : radio ? `${t('flFirmware')} ${radio.git || ''}` : t('flRadioNoAnswer'))),
             el('div', {class: 'fl-status-row'},
                 el('span', {class: 'fl-status-label'}, t('flStepFolder')),
                 el('span', {class: 'fl-status-value' + (release ? '' : ' muted')}, release

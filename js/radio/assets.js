@@ -55,7 +55,7 @@ export async function setRelease(fileList) {
     let version = '';
     if (found.version) {
         const text = new TextDecoder().decode(await bytes(found.version));
-        version = (text.match(/^(?:OpenDMR|Peperina)\s+v?(\S+)/m) || [])[1] || '';
+        version = (text.match(/^(?:OpenDMR|Peperina|Pascal)\s+v?(\S+)/m) || [])[1] || '';
     }
     const addons = [];
     for (const file of Array.from(fileList)) {

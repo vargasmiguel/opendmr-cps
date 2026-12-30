@@ -59,6 +59,8 @@ release = await setRelease([
     ...version('zips/peperina-0.12.5', 'Peperina 0.12.5\n'),
 ]);
 assert.equal(release.name, 'peperina-0.12.5');
+assert.equal((await setRelease([...firmware('p/opendmr.bin'), ...tools('p'),
+    ...version('p', 'Pascal complementos-1234567\n')])).version, 'complementos-1234567');
 assert.equal(release.firmwareName, 'peperina.bin');
 
 // A folder without firmware: the message names both accepted names

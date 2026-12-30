@@ -80,7 +80,7 @@ app.flasher = createFlasher({
 /* ---- start ---- */
 
 function init() {
-    document.querySelector('.side-foot').textContent = 'OpenDMR CPS · v' + VERSION;
+    document.querySelector('.side-foot').textContent = 'Pascal CPS · v' + VERSION;
     applyIcons();
     applyTexts();
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {

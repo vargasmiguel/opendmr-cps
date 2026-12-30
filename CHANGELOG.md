@@ -1,5 +1,10 @@
 # Changelog / 版本记录
 
+## 0.16.0-pascal
+
+- The program is called **Pascal CPS**, as its firmware; based on OpenDMR, credited in the header and on the General page.
+  Radios with OpenDMR or an earlier package update as before, and the file names stay.
+
 ## 0.15.1-complementos
 
 - **Add-ons** page: the text messages are in the firmware again. A radio with that add-on from before loses it with the

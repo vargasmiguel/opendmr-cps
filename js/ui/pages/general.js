@@ -273,6 +273,7 @@ export function viewGeneral(main) {
                 info ? el('dl', {class: 'info'}, info.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))
                     : el('p', {class: 'muted'}, t('notConnected'))),
             el('div', {class: 'card form-card'},
-                el('h3', {class: 'card-title'}, 'OpenDMR CPS'),
-                el('dl', {class: 'info'}, el('dt', {}, t('version')), el('dd', {}, 'v' + VERSION)))));
+                el('h3', {class: 'card-title'}, 'Pascal CPS'),
+                el('dl', {class: 'info'}, el('dt', {}, t('version')), el('dd', {}, 'v' + VERSION)),
+                el('p', {class: 'muted'}, t('credits')))));
 }

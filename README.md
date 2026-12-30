@@ -1,4 +1,6 @@
-# OpenDMR CPS
+# Pascal CPS
+
+基于 VA3BPF 的 [OpenDMR CPS](https://github.com/va3bpf/opendmr-cps)，配合 Pascal 固件使用。
 
 [English](README.en.md) · 浏览器里的写频软件，用于运行 [OpenDMR](https://github.com/va3bpf/OpenDMR) 固件的
 **Baofeng DM-32 / DM-32UV**。

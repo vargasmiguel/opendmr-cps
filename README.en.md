@@ -1,4 +1,6 @@
-# OpenDMR CPS
+# Pascal CPS
+
+A version of [OpenDMR CPS](https://github.com/va3bpf/opendmr-cps), by VA3BPF, for the Pascal firmware.
 
 [中文](README.md) · A codeplug editor in the browser for the **Baofeng DM-32 / DM-32UV** running the
 [OpenDMR](https://github.com/va3bpf/OpenDMR) firmware.

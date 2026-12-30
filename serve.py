@@ -60,7 +60,7 @@ def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
     handler = lambda *args, **kwargs: Handler(*args, directory=str(Path(__file__).parent), **kwargs)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', port), handler)
-    print('OpenDMR CPS: http://localhost:%d  (Ctrl+C to stop)' % port)
+    print('Pascal CPS: http://localhost:%d  (Ctrl+C to stop)' % port)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

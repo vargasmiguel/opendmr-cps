@@ -1,2 +1,2 @@
 // The version of this editor (CHANGELOG.md; tagged v<VERSION> in git)
-export const VERSION = '0.15.1-complementos';
+export const VERSION = '0.16.0-pascal';
