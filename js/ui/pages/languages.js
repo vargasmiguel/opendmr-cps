@@ -9,7 +9,7 @@ import {app, linkFree, online, render, setConnected} from '../state.js';
 
 /* ---- the radio's interface languages and fonts (OpenDMR docs/i18n.md) ---- */
 
-// The files the user chose (the languages folder of opendmr-languages: zh.json, es.json, cjk.bin ..., or single files). {languages: [{file, doc, errors, warnings, ticked}], fonts: [{file, bytes, name, error}]}
+// The files the user chose (the package's languages folder: es.json ..., fonts, or single files). {languages: [{file, doc, errors, warnings, ticked}], fonts: [{file, bytes, name, error}]}
 let langSet = null;
 let langBusy = false;
 
@@ -25,6 +25,9 @@ function loadLangFiles(files) { // {file name: Uint8Array}
                 result = LG.checkLanguage(doc, english);
             } catch (e) {
                 result = {errors: [e.message], warnings: []};
+            }
+            if (LG.RETIRED.includes(doc?.code)) {
+                continue;
             }
             set.languages.push({file, doc, ...result,
                 ticked: !result.errors.length && LG.DEFAULT_TICKED.includes(doc?.code)});
@@ -82,7 +85,7 @@ async function refreshRadioLangs() {
 export function languageChoices(current) {
     const out = new Map([['en', 'English']]);
     for (const s of app.radioLangs?.slots ?? []) {
-        if (s && !out.has(s.code)) {
+        if (s && !out.has(s.code) && !LG.RETIRED.includes(s.code)) {
             out.set(s.code, s.name || s.englishName);
         }
     }
@@ -243,7 +246,7 @@ async function deleteFromRadio(kind, what) {
 
 export function viewLanguages(main) {
     if (!langSet) {
-        langSet = loadLangFiles({}); // the user chooses the languages folder of opendmr-languages
+        langSet = loadLangFiles({}); // the user chooses the package's languages folder
     }
     if (online() && !app.radioLangs && !langBusy && !app.busy) {
         refreshRadioLangs();

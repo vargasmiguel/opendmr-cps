@@ -13,7 +13,7 @@ let settingsGroup = GROUPS[0].key; // the group the Radio settings page shows
 
 export function viewRadioSettings(main) {
     const s = app.codeplug.settings;
-    const label = (x) => (Array.isArray(x) ? localText({en: x[0], zh: x[1], es: x[2]}) : x); // [en, zh, es]
+    const label = (x) => (Array.isArray(x) ? localText({en: x[0], es: x[1]}) : x); // [en, es]
     // one group at a time, chosen in the page head
     const seg = el('span', {class: 'sms-seg'},
         ...GROUPS.map((g) => el('button', {class: settingsGroup === g.key ? 'on' : '', onclick: () => {
@@ -34,7 +34,7 @@ export function viewRadioSettings(main) {
             return select(languageChoices(value), value, (v) => change(item, v));
         }
         if (item.c) {
-            return select(item.c.map(([v, en, zh, es]) => [v, localText({en, zh, es})]), value, (v) => change(item, +v));
+            return select(item.c.map(([v, en, es]) => [v, localText({en, es})]), value, (v) => change(item, +v));
         }
         if (item.input || !item.f) {
             const [lo, hi] = item.n;

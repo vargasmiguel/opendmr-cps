@@ -1,6 +1,6 @@
 # CSV import / export
 
-[中文](csv.md)
+**English** · [Español](csv.md)
 
 The format is the **OpenGD77 CPS**'s "File → CSV" format: files exported by the OpenGD77 CPS import as they are, and a
 channel list from another CPS, edited into this format (in Excel or a text editor), imports too. What OpenDMR has more
@@ -18,7 +18,7 @@ is in the last columns of Channels.csv and in more Channel Type values.
 | TG_Lists.csv | TG lists: TG List Name, then Contact1 … Contact32 the contact names (up to Contact64 for a longer list: the radio keeps 64) |
 | APRS.csv | APRS configurations |
 
-The files are UTF-8 (with a BOM, so Excel shows Chinese right), comma separated.
+The files are UTF-8 (with a BOM, so Excel shows accents right), comma separated.
 
 ## Import
 
@@ -28,7 +28,7 @@ one). Some of them are enough, Channels.csv alone for one.
 - The first row (the header) tells which file it is; columns are found by name (any case and spacing), so **their
   order does not matter, a missing column takes the default, an unknown one is left out**.
 - Separator: comma, semicolon (Excel in some countries) or tab; frequencies with `.` or `,`.
-- Encoding: UTF-8 or GBK (what Excel saves on a Chinese Windows).
+- Encoding: UTF-8 or GBK.
 - References go by **name**: a channel's Contact / TG List / APRS, a TG list's contacts, a zone's channels. A name
   not found is reported and left empty.
 - With an error (a frequency outside the radio's bands, for one) nothing changes, and each error is listed with its
@@ -49,7 +49,7 @@ The first 28 are the OpenGD77 ones, the last 4 OpenDMR's.
 | Column | Values |
 | --- | --- |
 | Channel Number | 1 – 1024 (Replace only) |
-| Channel Name | 16 bytes at most (a Chinese character takes 2); characters without a GB2312 code show as ? |
+| Channel Name | 16 bytes at most; characters without a GB2312 code show as ? |
 | Channel Type | `Analogue` (FM), `Digital` (DMR); OpenDMR also `AM`, `USB`, `LSB`, `P25`, `NXDN`, `M17`, `YSF`, `D-STAR`, `TETRA` (receive only) |
 | Rx Frequency | MHz, `439.46250` |
 | Tx Frequency | MHz; empty: the Rx frequency |

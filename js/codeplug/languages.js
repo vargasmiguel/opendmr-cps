@@ -20,8 +20,10 @@ const SPEC = /%[-+ #0-9.*]*[a-zA-Z%]/g; // the format specifiers of a string
 const enc = new TextEncoder();
 
 // The languages the chosen folder brings (opendmr-languages), ticked unless the user unticks them
-export const DEFAULT_TICKED = ['zh', 'es'];
-export const NAMES = {en: 'English', zh: '中文', es: 'Español'};
+export const DEFAULT_TICKED = ['es'];
+export const NAMES = {en: 'English', es: 'Español'};
+// Not in the radio's menu any more (language.c): a file of it is not offered, one in the radio can be deleted
+export const RETIRED = ['zh'];
 
 export function fnv1a(name) {
     let h = 0x811C9DC5;

@@ -17,7 +17,7 @@ export function viewStart(box, {enter, openFile, speak}) {
     showLook(look);
     const lang = select(languages().map(({code, name}) => [code, name]), language(), speak);
     lang.className = 'toolbar-select';
-    lang.title = 'Language / 语言';
+    lang.title = 'Language / Idioma';
 
     const way = (iconName, title, about, onclick) => el('button', {class: 'start-way', onclick}, icon(iconName),
         el('span', {}, el('b', {}, title), el('span', {class: 'muted'}, about)));

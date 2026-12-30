@@ -18,24 +18,24 @@ const DARK = 1;
 const HIDDEN = 2;
 const RECOLOURED = 4;
 
-// theme.h theme_colour_t, in order: [Chinese, English] names and where the radio uses them
+// theme.h theme_colour_t, in order: names and where the radio uses them (Spanish: js/ui/pages/themes.js)
 export const ROLES = [
-    {key: 'background', name: ['背景', 'Background'], use: ['主区域的底色', 'The main area']},
-    {key: 'line', name: ['分隔线', 'Lines'], use: ['主区域的分隔线、进度条的空白部分', 'Separators, the empty part of bars']},
-    {key: 'off', name: ['未点亮', 'Unlit'], use: ['S 表没点亮的格子、还没输入的数字', 'Unlit S meter segments, digits not typed yet']},
-    {key: 'textDim', name: ['暗文字', 'Dim text'], use: ['双守时另一个信道、没点亮的信号格', 'The other channel in dual watch, unlit signal bars']},
-    {key: 'textLabel', name: ['标签', 'Labels'], use: ['区域、标签、单位', 'Zone, labels, units']},
-    {key: 'textSecond', name: ['次要文字', 'Second text'], use: ['频率、通话组', 'Frequency, talk group']},
-    {key: 'text', name: ['正文', 'Text'], use: ['信道名、重要的数值', 'Channel name, important values']},
-    {key: 'accent', name: ['强调色', 'Accent'], use: ['选中的行、模式标签', 'The selected row, the mode chip']},
-    {key: 'rx', name: ['接收', 'Receive'], use: ['接收、S 表点亮的格子', 'Receiving, lit S meter segments']},
-    {key: 'tx', name: ['发射', 'Transmit'], use: ['发射、S9 以上的格子', 'Transmitting, S meter over S9']},
-    {key: 'warning', name: ['警告', 'Warning'], use: ['低电量、扫描中', 'Low battery, scanning']},
-    {key: 'white', name: ['色块上的字', 'Text on fills'], use: ['接收、发射、警告色块上的字', 'Text on the receive, transmit and warning colours']},
-    {key: 'onAccent', name: ['强调色上的字', 'Text on accent'], use: ['选中行、模式标签上的字', 'Text on the selected row and the mode chip']},
-    {key: 'panel', name: ['面板', 'Panel'], use: ['状态栏、列表标题、底栏', 'Status bar, list titles, bottom bar']},
-    {key: 'panelText', name: ['面板文字', 'Panel text'], use: ['面板上的字', 'Text on the panel']},
-    {key: 'panelLabel', name: ['面板标签', 'Panel labels'], use: ['面板上的标签', 'Labels on the panel']},
+    {key: 'background', name: 'Background', use: 'The main area'},
+    {key: 'line', name: 'Lines', use: 'Separators, the empty part of bars'},
+    {key: 'off', name: 'Unlit', use: 'Unlit S meter segments, digits not typed yet'},
+    {key: 'textDim', name: 'Dim text', use: 'The other channel in dual watch, unlit signal bars'},
+    {key: 'textLabel', name: 'Labels', use: 'Zone, labels, units'},
+    {key: 'textSecond', name: 'Second text', use: 'Frequency, talk group'},
+    {key: 'text', name: 'Text', use: 'Channel name, important values'},
+    {key: 'accent', name: 'Accent', use: 'The selected row, the mode chip'},
+    {key: 'rx', name: 'Receive', use: 'Receiving, lit S meter segments'},
+    {key: 'tx', name: 'Transmit', use: 'Transmitting, S meter over S9'},
+    {key: 'warning', name: 'Warning', use: 'Low battery, scanning'},
+    {key: 'white', name: 'Text on fills', use: 'Text on the receive, transmit and warning colours'},
+    {key: 'onAccent', name: 'Text on accent', use: 'Text on the selected row and the mode chip'},
+    {key: 'panel', name: 'Panel', use: 'Status bar, list titles, bottom bar'},
+    {key: 'panelText', name: 'Panel text', use: 'Text on the panel'},
+    {key: 'panelLabel', name: 'Panel labels', use: 'Labels on the panel'},
 ];
 const R = Object.fromEntries(ROLES.map((r, i) => [r.key, i]));
 
@@ -49,35 +49,35 @@ export const CHECKS = [
     ['rx', 'background', 3], ['tx', 'background', 3], ['rx', 'off', 2],
 ].map(([a, b, min]) => ({a: [a].flat().map((k) => R[k]), b: R[b], min}));
 
-// The firmware's built-in themes (src/graphics/themes/*.c): [English, Chinese, Spanish] names
+// The firmware's built-in themes (src/graphics/themes/*.c): [English, Spanish] names
 export const BUILTIN = [
-    {name: ['Deep sea', '深海', 'Mar profundo'], dark: true,
+    {name: ['Deep sea', 'Mar profundo'], dark: true,
         colours: [0x07131F, 0x1C3448, 0x24425A, 0x8FB0C9, 0xCFE3F1, 0xF4FAFF, 0xF4FAFF, 0x00B4D8,
             0x9BE15D, 0xFF5D5D, 0xFFC145, 0xFFFFFF, 0x04111C, 0x0E2A44, 0xF4FAFF, 0xC2DEF2]},
-    {name: ['Sunlight', '阳光', 'Luz solar'], dark: false,
+    {name: ['Sunlight', 'Luz solar'], dark: false,
         colours: [0xFFFFFF, 0x7A8696, 0xDDE2E8, 0x2E3A48, 0x101820, 0x000000, 0x000000, 0xB0420A,
             0x008A3E, 0xE0102E, 0x8A5600, 0xFFFFFF, 0xFFFFFF, 0x0B3D91, 0xFFFFFF, 0xD4E2F8]},
-    {name: ['Clear sky', '晴空', 'Cielo claro'], dark: false,
+    {name: ['Clear sky', 'Cielo claro'], dark: false,
         colours: [0xFFFFFF, 0xA9B4C2, 0xDCE3EA, 0x506072, 0x223244, 0x0A1724, 0x0A1724, 0xD9560F,
             0x009E4A, 0xE0102E, 0xC27B00, 0xFFFFFF, 0xFFFFFF, 0x0B3D91, 0xFFFFFF, 0xD4E2F8]},
-    {name: ['Graphite', '石墨橙', 'Grafito'], dark: true,
+    {name: ['Graphite', 'Grafito'], dark: true,
         colours: [0x121316, 0x2C2F35, 0x3A3E45, 0x9EA3AC, 0xD8DBE0, 0xF6F7F8, 0xF6F7F8, 0xFF7A1A,
             0x2FE0A0, 0xFF3D5A, 0xFFC83D, 0xFFFFFF, 0x161616, 0x1E2025, 0xF6F7F8, 0xFF9A4D]},
-    {name: ['Night amber', '夜视琥珀', 'Ambar nocturno'], dark: true,
+    {name: ['Night amber', 'Ambar nocturno'], dark: true,
         colours: [0x050403, 0x2A1E08, 0x3A2A0C, 0xB0802C, 0xE0A940, 0xFFC45C, 0xFFC45C, 0xFFB000,
             0x7CD957, 0xFF5A3C, 0xFF8A00, 0x1A1000, 0x140C00, 0x241803, 0xFFC45C, 0xC08A2C]},
-    {name: ['High contrast', '高对比', 'Alto contraste'], dark: false,
+    {name: ['High contrast', 'Alto contraste'], dark: false,
         colours: [0xFFFFFF, 0x9A9A9A, 0xC8C8C8, 0x3D3D3D, 0x1A1A1A, 0x000000, 0x000000, 0xFFD400,
             0x008A3E, 0xD00000, 0xB86E00, 0xFFFFFF, 0x000000, 0x000000, 0xFFFFFF, 0xFFD400]},
     // Peperina's place: no longer in the radio, never read or written
-    {name: ['Peperina', 'Peperina', 'Peperina'], dark: true, retired: true,
+    {name: ['Peperina', 'Peperina'], dark: true, retired: true,
         colours: [0x041A14, 0x0C332A, 0x145043, 0x6FA596, 0xA9DCCB, 0xE6FFF8, 0xF2FFFB, 0x18C8B4,
             0x5CEBD9, 0xFF6B6B, 0xFFC145, 0xFFFFFF, 0x041A14, 0x0A2B22, 0xE6FFF8, 0x93C9B8]},
     // a firmware without the next two ignores their entries
-    {name: ['Pascal Noche', 'Pascal Noche', 'Pascal Noche'], dark: true,
+    {name: ['Pascal Noche', 'Pascal Noche'], dark: true,
         colours: [0x214C0B, 0xFFAB66, 0x000000, 0xA3B399, 0xFF9640, 0xE5EAE0, 0xF6F8F3, 0xD65900,
             0x67D979, 0xFF525A, 0xFFC83D, 0x0E120C, 0x080401, 0x417E1C, 0xF6F8F3, 0xD3DEC9]},
-    {name: ['Pascal Día', 'Pascal Día', 'Pascal Día'], dark: false,
+    {name: ['Pascal Día', 'Pascal Día'], dark: false,
         colours: [0x8CB168, 0xFFA770, 0x6F9450, 0x2C3625, 0x682500, 0x1E2619, 0x0D120A, 0xF76300,
             0x116028, 0xA1221A, 0x915100, 0xFFFFFF, 0xFFFFFF, 0x3F7901, 0xF6F8F3, 0xD3DEC9]},
 ];

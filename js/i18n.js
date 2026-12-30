@@ -14,7 +14,7 @@ function localStorageGet(key) {
     }
 }
 
-// The one saved, else the first of the browser's languages there is a file for (zh-TW finds zh), else English
+// The one saved, else the first of the browser's languages there is a file for (es-CO finds es), else English
 function firstLanguage() {
     const saved = LANGS.find((l) => l.code === localStorageGet('lang'));
     if (saved) return saved;
@@ -33,12 +33,12 @@ export function t(key) {
     return current.texts[key] ?? BASE.texts[key] ?? key;
 }
 
-// The code of the language shown: 'en', 'zh', 'es' ...
+// The code of the language shown: 'en', 'es'
 export function language() {
     return current.code;
 }
 
-// One of the texts {en, zh, es ...} kept with the data (the radio's menus, the themes): the language shown, else English
+// One of the texts {en, es} kept with the data (the radio's menus, the themes): the language shown, else English
 export function localText(texts) {
     return texts[current.code] ?? texts.en;
 }

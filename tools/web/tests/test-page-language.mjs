@@ -33,8 +33,9 @@ for (const code of codes) {
 assert.equal(declared(['xx-YY']), 'en', 'no file for the browser\'s language: English');
 assert.equal(declared(['xx', 'es-XX']), 'es', 'the first of the browser\'s languages there is a file for');
 assert.equal(declared(['es'], 'xx'), 'es', 'a saved choice there is no file for: the browser\'s');
+assert.equal(declared(['zh-CN', 'ru'], 'zh'), 'en', 'a language that is out, chosen before: English');
 assert.equal(declared(['es'], 'throw'), 'es', 'no localStorage: the browser\'s');
-assert.equal(declared(['es'], 'ru'), 'ru', 'the choice in the CPS before the browser\'s languages');
+assert.equal(declared(['es'], 'en'), 'en', 'the choice in the CPS before the browser\'s languages');
 assert.equal(declared([], null, 'es-ES'), 'es', 'no languages list: navigator.language');
 assert.equal(declared([], null, undefined), 'en', 'no browser languages: English');
 console.log(`page language: ${codes.join(', ')} passed`);

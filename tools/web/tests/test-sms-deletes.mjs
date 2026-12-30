@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import {register} from 'node:module';
 
-// js/lang/index.js is made by serve.py / build.py: the four languages here
-const langs = ['en', 'es', 'ru', 'zh'].map((c) => new URL(`../../../js/lang/${c}.js`, import.meta.url).href);
+// js/lang/index.js is made by serve.py / build.py: both languages here
+const langs = ['en', 'es'].map((c) => new URL(`../../../js/lang/${c}.js`, import.meta.url).href);
 const index = 'data:text/javascript,' + encodeURIComponent(langs.map((u, i) => `import {LANG as L${i}} from '${u}';`)
     .join('') + `export const LANGS = [${langs.map((_, i) => 'L' + i).join(', ')}];`);
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(specifier, context, next) {

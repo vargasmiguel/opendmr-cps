@@ -110,8 +110,8 @@ const ROLES_ES = {
 const hexColour = (c) => '#' + c.toString(16).padStart(6, '0').toUpperCase();
 
 export function viewThemes(main) {
-    const builtinName = (b) => localText({en: b.name[0], zh: b.name[1], es: b.name[2]});
-    const roleText = (pair) => localText({zh: pair[0], en: pair[1], es: ROLES_ES[pair[1]]});
+    const builtinName = (b) => localText({en: b.name[0], es: b.name[1]});
+    const roleText = (text) => localText({en: text, es: ROLES_ES[text]});
     const th = app.codeplug.themes;
     const changed = () => {
         app.codeplug.themesDirty = true;

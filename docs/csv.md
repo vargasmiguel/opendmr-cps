@@ -1,108 +1,114 @@
-# CSV 导入 / 导出
+# Importar y exportar CSV
 
-[English](csv.en.md)
+[English](csv.en.md) · **Español**
 
-格式和 **OpenGD77 CPS** 的「File → CSV」完全一样：OpenGD77 CPS 导出的文件可以直接导入，从别的写频软件转过来的信道表，
-按这个格式改好（Excel 或文本编辑器都行）也能导入。OpenDMR 多出来的设置放在 Channels.csv 最后几列，Channel Type 也多了几个值。
+El formato es el de «File → CSV» del **CPS de OpenGD77**. Los archivos que exporta ese programa se importan tal cual, y una lista
+de canales de otro CPS también, si la pasas a este formato con Excel o un editor de texto. Lo que OpenDMR tiene de más está en las
+últimas columnas de Channels.csv y en más valores de Channel Type.
 
-## 导出
+Los nombres de los archivos, de las columnas y de los valores van siempre en inglés, como aparecen aquí.
 
-「导出 CSV」下载一个 zip，里面是：
+## Exportar
 
-| 文件 | 内容 |
+**Más → Exportar CSV** descarga un zip con:
+
+| Archivo | Contenido |
 | --- | --- |
-| Channels.csv | 信道，一行一个 |
-| Zones.csv | 区域：Zone Name，然后 Channel1 … Channel80 是信道名称 |
-| Contacts.csv | 联系人：Contact Name, ID, ID Type, TS Override |
-| TG_Lists.csv | TG 列表：TG List Name，然后 Contact1 … Contact32 是联系人名称（列表更长时到 Contact64：电台最多 64 个） |
-| APRS.csv | APRS 配置 |
+| Channels.csv | Los canales, uno por fila |
+| Zones.csv | Las zonas: Zone Name y, de Channel1 a Channel80, los nombres de los canales |
+| Contacts.csv | Los contactos: Contact Name, ID, ID Type, TS Override |
+| TG_Lists.csv | Las listas TG: TG List Name y, de Contact1 a Contact32, los nombres de los contactos (hasta Contact64 si la lista es más larga: la radio guarda 64) |
+| APRS.csv | Las configuraciones APRS |
 
-文件是 UTF-8（带 BOM，Excel 打开中文不乱码），逗号分隔。
+Los archivos van en UTF-8 con BOM, para que Excel muestre bien las tildes, y separados por comas.
 
-## 导入
+## Importar
 
-「导入 CSV」可以选 zip，也可以一次选一个或多个 CSV 文件（比如 OpenGD77 CPS 导出的整个文件夹里的文件）。只给一部分也可以，
-比如只有 Channels.csv。
+**Más → Importar CSV** acepta el zip, o uno o varios CSV a la vez. No hacen falta todos: basta, por ejemplo, con Channels.csv.
 
-- 按第一行（表头）认出是哪个表，按列名找列（不分大小写、空格），**列的顺序随意，少的列用默认值，不认识的列不管**。
-- 分隔符：逗号、分号（有些国家的 Excel）或 Tab；频率的小数点可以是 `.` 或 `,`。
-- 编码：UTF-8 或 GBK（中文 Windows 上 Excel「另存为 CSV」的编码）。
-- 引用都按**名称**：信道的 Contact / TG List / APRS，TG 列表里的联系人，区域里的信道。找不到的名称会提示并留空。
-- 有错误（比如频率不在电台的频段里）时什么都不改，并列出每个错误的文件和行号；提示（比如名称太长被截断）不影响导入。
-- DTMF.csv 不导入。
+- La primera fila (los encabezados) dice qué archivo es. Las columnas se buscan por su nombre, sin importar mayúsculas ni
+  espacios: **el orden da igual, una columna que falta toma el valor predeterminado y una desconocida se ignora**.
+- Separador: coma, punto y coma (Excel en algunos países) o tabulador. Las frecuencias, con `.` o con `,`.
+- Codificación: UTF-8 o GBK.
+- Todo se relaciona por el **nombre**: el contacto, la lista TG y el APRS de un canal, los contactos de una lista TG y los canales
+  de una zona. Si un nombre no se encuentra, la página avisa y lo deja vacío.
+- Con un error, como una frecuencia fuera de las bandas de la radio, no cambia nada, y cada error aparece con su archivo y su
+  línea. Los avisos, como un nombre recortado, no detienen la importación.
+- DTMF.csv no se importa.
 
-两种方式（和 OpenGD77 CPS 一样）：
+Hay dos formas, como en el CPS de OpenGD77:
 
-- **替换**（OpenGD77 的 Import）：文件里有的表整个换成文件的内容，信道号按 Channel Number 列（空的话依次排）。
-  没导入的表保留，它们对被替换的表的引用按名称重新对上。
-- **追加**（OpenGD77 的 Append）：信道加在现有信道后面（不用文件的信道号）；同名的区域、联系人、TG 列表、APRS 配置被文件的替换，其他的新增。
+- **Reemplazar** (Import en OpenGD77): cada lista de los archivos sustituye a la que había. Los números de canal son los de la
+  columna Channel Number; si está vacía, van en orden. Las listas que no importas se quedan, y siguen a las nuevas por el nombre.
+- **Añadir** (Append en OpenGD77): los canales se agregan después de los que hay, sin usar los números del archivo. Las zonas, los
+  contactos, las listas TG y las configuraciones APRS con el mismo nombre se sustituyen; las demás se agregan.
 
-## Channels.csv 的列
+## Columnas de Channels.csv
 
-前 28 列和 OpenGD77 一样，后 4 列是 OpenDMR 的。
+Las 28 primeras son las de OpenGD77. Las últimas son de OpenDMR.
 
-| 列 | 值 |
+| Columna | Valores |
 | --- | --- |
-| Channel Number | 1 – 1024（只在「替换」时用） |
-| Channel Name | 最多 16 字节（汉字算 2 个），GB2312 里没有的字显示成 ? |
-| Channel Type | `Analogue`（FM）、`Digital`（DMR）；OpenDMR 另有 `AM`、`USB`、`LSB`、`P25`、`NXDN`、`M17`、`YSF`、`D-STAR`、`TETRA`（仅接收） |
-| Rx Frequency | MHz，如 `439.46250` |
-| Tx Frequency | MHz；空 = 和接收一样 |
-| Bandwidth (kHz) | `12.5` 或 `25`（模拟信道） |
-| Colour Code | 0 – 15（DMR） |
-| Timeslot | 1 或 2（DMR） |
-| Contact | 联系人名称，或 `None` |
-| TG List | TG 列表名称，或 `None` |
-| DMR ID | 这个信道用的 DMR ID，或 `None`（用电台的） |
-| TS1_TA_Tx / TS2_TA_Tx ID | 发送 Talker Alias：`Off`、`APRS`、`Text`、`APRS+Text` |
-| RX Tone / TX Tone | `None`、CTCSS 如 `88.5`、DCS 如 `D023N` / `D023I` |
-| Squelch | `Disabled`（用电台的设置）、`Open`、`0%` … `100%`（5% 一档）、`Closed` |
-| Power | `Master`（用电台的设置）、`P1` … `P9`、`-W+`；也可以写瓦数：P1 = 50mW、P2 = 500mW、P3 = 1W、P4 = 2W、P5 = 3W、P6 = 4W、P7 = 5W、P8 = 7W、P9 = 10W |
-| Rx Only、Zone Skip、All Skip | `Yes` / `No` |
-| TOT | 发射限时，秒（15 秒一档），0 = 不限 |
+| Channel Number | 1 – 1024 (solo al reemplazar) |
+| Channel Name | 16 bytes como máximo; los caracteres que la radio no tiene (sin código GB2312) salen como ? |
+| Channel Type | `Analogue` (FM), `Digital` (DMR); OpenDMR añade `AM`, `USB`, `LSB`, `P25`, `NXDN`, `M17`, `YSF`, `D-STAR`, `TETRA` (solo recepción) |
+| Rx Frequency | MHz, `439.46250` |
+| Tx Frequency | MHz; vacía: la de recepción |
+| Bandwidth (kHz) | `12.5` o `25` (analógico) |
+| Colour Code | 0 – 15 (DMR) |
+| Timeslot | 1 o 2 (DMR) |
+| Contact | El nombre de un contacto, o `None` |
+| TG List | El nombre de una lista TG, o `None` |
+| DMR ID | El DMR ID propio del canal, o `None` (el de la radio) |
+| TS1_TA_Tx / TS2_TA_Tx ID | El talker alias que se envía: `Off`, `APRS`, `Text`, `APRS+Text` |
+| RX Tone / TX Tone | `None`, CTCSS `88.5`, DCS `D023N` / `D023I` |
+| Squelch | `Disabled` (el ajuste de la radio), `Open`, `0%` … `100%` (de 5 en 5), `Closed` |
+| Power | `Master` (el ajuste de la radio), `P1` … `P9`, `-W+`; o los vatios: P1 = 50mW, P2 = 500mW, P3 = 1W, P4 = 2W, P5 = 3W, P6 = 4W, P7 = 5W, P8 = 7W, P9 = 10W |
+| Rx Only, Zone Skip, All Skip | `Yes` / `No` |
+| TOT | Límite de transmisión en segundos, de 15 en 15; 0: sin límite |
 | VOX | `On` / `Off` |
-| No Beep、No Eco | `Yes` / `No` |
-| APRS | APRS 配置名称，或 `None` |
-| Latitude、Longitude | 信道的位置，十进制度数（4 位小数），0 = 没有 |
-| Use Location | `Yes` / `No`（按距离排序时用这个位置） |
-| NAC | **OpenDMR**：P25 的 NAC，3 位十六进制，空 = 293（F7E：接收任意 NAC） |
-| Step (kHz) | **OpenDMR**：步进，2.5 / 5 / 6.25 / 10 / 12.5 / 25 / 30 / 50 |
-| Force DMO | **OpenDMR**：DMR 强制直通，`Yes` / `No` |
-| RAN | **OpenDMR**：NXDN 的 RAN，0 - 63，空 = 1（0：接收任意 RAN） |
-| CAN | **OpenDMR**：M17 的信道接入号，0 - 15，空 = 0（发射用；接收不过滤） |
-| DG-ID | **OpenDMR**：YSF 的 DG-ID，0 - 99，空 = 0（发射用；接收不过滤） |
-| P25 Trunk | **OpenDMR**：P25 信道是集群的控制信道（Yes / No，空 = No）：电台跟随它的话音信道分配，不在它上面发射；别的模式留空 |
-| D-STAR Repeater | **OpenDMR**：D-STAR 信道经中继 / 热点（Yes / No，空 = No：直通）；中继的呼号和模块在“常规”页的 D-STAR 里 |
+| No Beep, No Eco | `Yes` / `No` |
+| APRS | El nombre de una configuración APRS, o `None` |
+| Latitude, Longitude | La posición del canal, en grados decimales (4 decimales); 0: ninguna |
+| Use Location | `Yes` / `No` (la posición se usa para ordenar por distancia) |
+| NAC | **OpenDMR**: el NAC de P25, 3 dígitos hexadecimales; vacía: 293 (F7E: recibe cualquier NAC) |
+| Step (kHz) | **OpenDMR**: el paso, 2.5 / 5 / 6.25 / 10 / 12.5 / 25 / 30 / 50 |
+| Force DMO | **OpenDMR**: DMR en modo directo forzado, `Yes` / `No` |
+| RAN | **OpenDMR**: el RAN de NXDN, 0 - 63; vacía: 1 (0: recibe cualquier RAN) |
+| CAN | **OpenDMR**: el número de acceso al canal de M17, 0 - 15; vacía: 0 (se transmite; al recibir no filtra) |
+| DG-ID | **OpenDMR**: el DG-ID de YSF, 0 - 99; vacía: 0 (se transmite; al recibir no filtra) |
+| P25 Trunk | **OpenDMR**: el canal P25 es el canal de control de un sistema troncalizado (Yes / No, vacía = No): la radio sigue los canales de voz que asigna y nunca transmite en él; vacía en los demás modos |
+| D-STAR Repeater | **OpenDMR**: el canal D-STAR pasa por un repetidor o hotspot (Yes / No, vacía = No: simplex); el indicativo y el módulo del repetidor están en D-STAR, en la página General |
 
-`Yes / No` 的列也接受 `True / False`、`1 / 0`。
+Las columnas de `Yes / No` también aceptan `True / False` y `1 / 0`.
 
-## APRS.csv 的列
+## Columnas de APRS.csv
 
-| 列 | 值 |
+| Columna | Valores |
 | --- | --- |
-| APRS config Name | 最多 8 个字符（最多 8 个配置） |
+| APRS config Name | 8 caracteres como máximo (y 8 configuraciones como máximo) |
 | SSID | 0 – 15 |
-| Via1、Via2 | 路径，如 `WIDE1`，最多 6 个字符 |
-| Via1 SSID、Via2 SSID | 0 – 15 |
-| Icon table | 0 = 主表 `/`，1 = 副表 `\` |
-| Icon | 图标：符号的 ASCII 码减 33（`!` = 0） |
-| Comment text | 最多 24 个字符（ASCII） |
-| Ambiguity | 位置模糊 0 – 7 |
-| Use position | `True` = 用下面的固定位置 |
-| Latitude、Longitude | 十进制度数 |
-| TX Frequency | 信标的发射频率 MHz，空 = 用信道的 |
-| Transmit QSY | `True` = 信标里报当前信道的语音频率 |
-| Baud rate setting | 0 = 1200，1 = 300 |
+| Via1, Via2 | La ruta, `WIDE1`, 6 caracteres como máximo |
+| Via1 SSID, Via2 SSID | 0 – 15 |
+| Icon table | 0: principal `/`, 1: alternativa `\` |
+| Icon | El código ASCII del símbolo menos 33 (`!` = 0) |
+| Comment text | 24 caracteres como máximo (ASCII) |
+| Ambiguity | Ambigüedad de la posición, 0 – 7 |
+| Use position | `True`: la posición fija de abajo |
+| Latitude, Longitude | Grados decimales |
+| TX Frequency | La frecuencia en que se envía la baliza, en MHz; vacía: la del canal |
+| Transmit QSY | `True`: la baliza anuncia la frecuencia de voz del canal |
+| Baud rate setting | 0: 1200, 1: 300 |
 
-## 例子
+## Ejemplo
 
-在 Excel 里新建一个表，只要几列就可以：
+Basta una hoja con unas pocas columnas:
 
 ```csv
 Channel Name,Channel Type,Rx Frequency,Tx Frequency,RX Tone,TX Tone,Power
-北京中继,Analogue,439.46250,434.46250,88.5,88.5,P7
-直通 1,Analogue,145.50000,,None,None,Master
+Repetidor,Analogue,439.46250,434.46250,88.5,88.5,P7
+Simplex 1,Analogue,145.50000,,None,None,Master
 BM 4600,Digital,439.12500,431.12500,,,P9
 ```
 
-另存为 CSV，点「导入 CSV」→「追加」。
+Guárdala como CSV y luego **Importar CSV → Añadir**.
