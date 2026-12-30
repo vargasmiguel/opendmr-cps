@@ -26,7 +26,7 @@ export function viewStart(box, {enter, openFile, speak}) {
         el('div', {class: 'start-brand'},
             el('div', {class: 'start-name'}, wordmark('start-word'),
                 el('p', {}, el('b', {}, 'HJ6MVV'), ' ', t('startTagline'))),
-            dog('start-dog', true)),
+            dog('start-dog')),
         el('div', {class: 'start-side'},
             el('div', {class: 'start-tools'}, lang, look),
             el('div', {class: 'start-main'},

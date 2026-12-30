@@ -105,10 +105,10 @@ button.primary.unsaved::after { background: var(--brand); box-shadow: 0 0 0 2px 
 .start-tools { display: flex; justify-content: flex-end; gap: 6px; }
 .start-main { margin: auto 0; width: 100%; max-width: 600px; padding: 20px 0; }
 .start-main h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; font-weight: 800; margin: 0 0 20px; }
-.radio-card { width: 100%; height: auto; padding: 22px 26px 22px 20px; gap: 26px; text-align: left; white-space: normal; border-radius: 20px;
+.radio-card { width: 100%; height: auto; overflow: hidden; padding: 22px 26px 22px 20px; gap: 26px; text-align: left; white-space: normal; border-radius: 20px;
     border: 2px solid var(--line-strong); background: var(--panel-2); font-weight: 400; }
 .radio-card:hover:not(:disabled) { border-color: var(--action); background: var(--accent-soft); }
-.radio-picture { width: 104px; height: auto; flex: none; }
+.radio-picture { width: 84px; height: auto; flex: none; align-self: flex-start; margin-top: -22px; }
 .radio-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .radio-maker { color: var(--muted); }
 .radio-model { font-size: 34px; line-height: 1.1; font-weight: 800; }
@@ -130,10 +130,10 @@ button.primary.unsaved::after { background: var(--brand); box-shadow: 0 0 0 2px 
     .start-brand { flex-direction: row; align-items: flex-end; padding: 20px 20px 0; }
     .start-name { padding-bottom: 20px; }
     .start-dog { width: 34%; flex: none; }
-    .radio-picture { width: 76px; }
+    .radio-picture { width: 70px; }
 }
 @media (max-height: 700px) and (min-width: 821px) {
-    .radio-picture { width: 78px; }
+    .radio-picture { width: 68px; margin-top: -14px; }
     .radio-card { padding-block: 14px; }
     .radio-about { margin-bottom: 12px; }
     .start-ways { margin-top: 12px; }

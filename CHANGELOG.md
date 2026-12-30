@@ -1,5 +1,9 @@
 # Changelog / 版本记录
 
+## 0.19.0-pascal
+
+- New drawings: Pascal's portrait on the start page and as the mark, and the DM-32 as it is.
+
 ## 0.18.1-pascal
 
 - **Themes** page: the preview of a light theme shows the text on the bars and the selected row in its own colour.
