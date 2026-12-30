@@ -11,32 +11,76 @@ import {app, render} from '../state.js';
 // The theme being edited ({builtin: id} or {user: id}) and the screen of the preview
 let themePick = {builtin: TH.FIRST};
 let themeScreen = 'vfo';
-const screenCache = new Map(); // 'vfo/dark' -> the frame buffer's bytes
+const screenCache = new Map(); // 'vfo/dark' -> its pixels' palette indexes
 
-async function screenBytes(name, kind) {
+async function screenPixels(name, kind) {
     const key = `${name}/${kind}`;
     if (!screenCache.has(key)) {
         const packed = Uint8Array.from(atob(SCREENS[name][kind]), (c) => c.charCodeAt(0));
         const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        screenCache.set(key, new Uint8Array(await new Response(stream).arrayBuffer()));
+        const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        const px = new Uint8Array(bytes.length * 2);
+        bytes.forEach((b, i) => px.set([b >> 4, b & 0x0F], 2 * i));
+        if (kind === 'light') {
+            textOnFills(px);
+        }
+        screenCache.set(key, px);
     }
     return screenCache.get(key);
+}
+
+// The light captures are under a theme whose background and the text on its fills are the same white: that text back to
+// its own role, by the fill around it on its row (the nearest one both ways, or a fill as wide as the screen)
+function textOnFills(px) {
+    const role = (key) => TH.ROLES.findIndex((r) => r.key === key);
+    const ON = new Map([[role('accent'), role('onAccent')], [role('panel'), role('panelText')], [role('rx'), role('white')],
+        [role('tx'), role('white')]]);
+    const ground = role('background');
+    const near = 24; // the widest gap inside a letter or between two, in a chip
+    for (let y = 0; y < SCREEN_HEIGHT; y++) {
+        const row = px.subarray(y * SCREEN_WIDTH, (y + 1) * SCREEN_WIDTH);
+        const was = row.slice();
+        const fill = (x, step) => {
+            for (let i = 1; i <= near; i++) {
+                if (ON.has(was[x + (step * i)])) {
+                    return was[x + (step * i)];
+                }
+            }
+            return -1;
+        };
+        const wide = (ON.has(was[2]) && was[2] === was[SCREEN_WIDTH - 3]) ? was[2] : -1;
+        for (let x = 0; x < SCREEN_WIDTH; x++) {
+            if (was[x] === ground) {
+                const left = fill(x, -1);
+                const on = (left !== -1 && left === fill(x, 1) && (wide !== -1 || chip(px, x, y, left))) ? left : wide;
+                row[x] = ON.get(on) ?? ground;
+            }
+        }
+    }
+}
+
+// Is this pixel in a filled chip (its colour above and below too), not between two bars of the S meter?
+function chip(px, x, y, fill) {
+    const meets = (step) => {
+        for (let i = 1; i <= 20; i++) {
+            const c = px[((y + (step * i)) * SCREEN_WIDTH) + x];
+            if (c === fill) {
+                return true;
+            }
+        }
+        return false;
+    };
+    return meets(-1) && meets(1);
 }
 
 // A screen of the radio in these colours: the frame buffer's palette indexes coloured (the capture under a theme as
 // dark as this one: its text edges took such colours)
 async function drawScreen(canvas, colours, dark) {
-    const bytes = await screenBytes(themeScreen, dark ? 'dark' : 'light');
+    const px = await screenPixels(themeScreen, dark ? 'dark' : 'light');
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(SCREEN_WIDTH, SCREEN_HEIGHT);
     const rgb = colours.map((c) => [(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF]);
-    for (let i = 0; i < bytes.length; i++) {
-        for (const [k, idx] of [[0, bytes[i] >> 4], [1, bytes[i] & 0x0F]]) {
-            const o = ((2 * i) + k) * 4;
-            img.data.set(rgb[idx], o);
-            img.data[o + 3] = 255;
-        }
-    }
+    px.forEach((idx, i) => img.data.set([...rgb[idx], 255], 4 * i));
     ctx.putImageData(img, 0, 0);
 }
 

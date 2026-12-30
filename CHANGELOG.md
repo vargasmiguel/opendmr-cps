@@ -1,5 +1,9 @@
 # Changelog / 版本记录
 
+## 0.18.1-pascal
+
+- **Themes** page: the preview of a light theme shows the text on the bars and the selected row in its own colour.
+
 ## 0.18.0-pascal
 
 - New colours on every page: military green with orange details, light and dark (dark until another is chosen). Red is
