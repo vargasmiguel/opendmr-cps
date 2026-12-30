@@ -1,30 +1,30 @@
-/* The Pascal look: warm neutrals, the brand's red for where you are and what is ticked, yellow for the one main action.
-   Red never means an error here: what goes wrong is amber, with a sign and its text.
+/* The Pascal look: sober olive neutrals, the brand's military green for where you are and what is ticked, orange as a
+   detail and for the one main action. Red only for what goes wrong or can't be undone, with a sign and its text.
    Every colour is light-dark(): the system's scheme, or the one chosen (js/ui/look.js) */
 :root {
     color-scheme: light dark;
-    --bg: light-dark(#f7f5f4, #150907);
-    --panel: light-dark(#ffffff, #21100c);
-    --panel-2: light-dark(#f1efee, #2d1712);
-    --text: light-dark(#2a0f0a, #fbf4f2);
-    --muted: light-dark(#6b524c, #c9b1ab);
-    --faint: light-dark(#86706a, #a38a83);
-    --line: light-dark(#e6dfdc, #40241d);
-    --line-strong: light-dark(#cbbfba, #5f3b32);
-    --brand: #a3122b;
-    --brand-hover: light-dark(#7d0b1f, #c21d3a);
-    --action: #ffc93c;
-    --action-hover: light-dark(#f7ba1a, #ffd968);
-    --on-action: #2a0f0a;
-    --accent: light-dark(#a3122b, #ffc93c);
-    --accent-soft: light-dark(#fff1c9, #45290f);
-    --accent-text: light-dark(#8f0f25, #ff93a3);
-    --here: light-dark(#fbe9ec, #47141c);
-    --danger: light-dark(#8a4a00, #ffcf5c);
-    --danger-soft: light-dark(#fff1d6, #43290c);
+    --bg: light-dark(#f5f6f1, #11170b);
+    --panel: light-dark(#ffffff, #1b2413);
+    --panel-2: light-dark(#eceee5, #26311b);
+    --text: light-dark(#1b2114, #f3f6ec);
+    --muted: light-dark(#59624c, #b4bfa4);
+    --faint: light-dark(#747d66, #8f9b7e);
+    --line: light-dark(#dde1d3, #37452a);
+    --line-strong: light-dark(#bcc4ad, #52633f);
+    --brand: #214c0b;
+    --brand-hover: light-dark(#183907, #42811d);
+    --action: #ff7300;
+    --action-hover: light-dark(#e86500, #ff9444);
+    --on-action: #1a1406;
+    --accent: light-dark(#3a5f1c, #ff9444);
+    --accent-soft: light-dark(#e6edd9, #30421f);
+    --accent-text: light-dark(#3a5f1c, #b5d68f);
+    --here: light-dark(#e1ebd2, #2f4a1c);
+    --danger: light-dark(#b3261e, #ff9a8c);
+    --danger-soft: light-dark(#fbe8e5, #45201a);
     --ok: light-dark(#14713a, #5fd68c);
-    --shadow: 0 1px 2px light-dark(#2a0f0a14, #0006);
-    --shadow-lg: 0 16px 40px light-dark(#2a0f0a2e, #000a);
+    --shadow: 0 1px 2px light-dark(#1b211414, #0006);
+    --shadow-lg: 0 16px 40px light-dark(#1b21142e, #000a);
     --radius: 14px;
     --fm: light-dark(#0b665a, #7fdccb);   --fm-bg: light-dark(#dcf3ee, #103a33);
     --dmr: light-dark(#5a2bb0, #cdb8ff);  --dmr-bg: light-dark(#ece5fc, #33225c);
@@ -89,7 +89,7 @@ button.unsaved::after { content: ''; position: absolute; top: 4px; right: 4px; w
     border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
 button.primary.unsaved::after { background: var(--brand); box-shadow: 0 0 0 2px var(--action); }
 
-/* ---- the start page: the brand's red with the dog standing on the window's edge, the radio to choose beside it ---- */
+/* ---- the start page: the brand's green with the dog standing on the window's edge, the radio to choose beside it ---- */
 .start { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); overflow: auto; }
 .start-brand { position: relative; overflow: hidden; background: var(--brand); color: #fff; display: flex;
     flex-direction: column; align-items: center; justify-content: space-between; gap: 20px; min-height: 0;
@@ -433,7 +433,7 @@ table.grid td.warn { color: var(--danger); }
 .topbar .toolbar-select:hover { background: var(--panel-2); }
 textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; height: auto; padding: 8px; resize: vertical; }
 dialog.dialog { padding: 24px; width: min(720px, 92vw); border: 0; border-radius: 18px; color: var(--text); box-shadow: var(--shadow-lg); }
-dialog.dialog::backdrop { background: #2a0f0a80; }
+dialog.dialog::backdrop { background: #0b0f0780; }
 dialog.dialog h3 { margin: 0 0 12px; font-size: 20px; line-height: 1.25; font-weight: 800; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .pick-list { max-height: 55vh; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
@@ -566,7 +566,7 @@ button.more { margin: 6px 4px; width: calc(100% - 8px); justify-content: center;
     border-top: 1px solid var(--line); cursor: pointer; }
 .addon-row:hover { background: var(--panel-2); }
 .addon-icon { width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center;
-    background: light-dark(#86706a, #5f3b32); color: #fff; }
+    background: light-dark(#747d66, #52633f); color: #fff; }
 .addon-row.on .addon-icon { background: var(--brand); }
 .addon-icon canvas { width: 40px; height: 40px; }
 .addon-icon svg.icon { width: 28px; height: 28px; }

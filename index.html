@@ -21,7 +21,7 @@
     <script>
         // Light or dark, when chosen here (js/ui/look.js); else the system's
         try {
-            document.documentElement.dataset.look = localStorage.getItem('look') ?? 'auto';
+            document.documentElement.dataset.look = localStorage.getItem('look') ?? 'dark';
         } catch (e) {
             // private window
         }

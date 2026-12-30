@@ -7,7 +7,7 @@ export const LANG = {
     texts: {
         title: 'Pascal 写频',
         basedOn: '基于 OpenDMR',
-        credits: '基于 VA3BPF 的 OpenDMR 及其写频软件，以及 Pablog5395 的 Peperina 版本。',
+        credits: '基于 VA3BPF 的 OpenDMR 及其写频软件，以及 LU8HPA（Pablo）的 Peperina 版本。Pascal 由 HJ6MVV 制作。',
         moreTools: '更多',
         groupRadio: '电台',
         groupFirmware: '固件',
@@ -521,7 +521,7 @@ export const LANG = {
         langDeleteAsk: '从电台删除 {name}？',
         // The themes page
         themes: '主题',
-        themesIntro: '电台的配色。可以改自带主题的颜色或把它从菜单里隐藏，也可以新建自己的主题（最多 8 个）。写入电台后，在「设置 → 显示设置 → 主题」里选。预览就是电台画出来的屏幕。自动：白天用第一个浅色主题，夜间用第一个深色主题；自建的优先，其次是自带的，Peperina 最后，隐藏的不用。',
+        themesIntro: '电台的配色。可以改自带主题的颜色或把它从菜单里隐藏，也可以新建自己的主题（最多 8 个）。写入电台后，在「设置 → 显示设置 → 主题」里选。预览就是电台画出来的屏幕。自动：白天用第一个浅色主题，夜间用第一个深色主题；自建的优先，其次是 Pascal Día 和 Pascal Noche，隐藏的不用。',
         themesBuiltin: '自带主题',
         themesMine: '我的主题',
         themesNoneYet: '还没有。点「新建主题」或「复制为新主题」。',

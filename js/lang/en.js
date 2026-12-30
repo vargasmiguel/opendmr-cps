@@ -7,7 +7,7 @@ export const LANG = {
     texts: {
         title: 'Pascal CPS',
         basedOn: 'based on OpenDMR',
-        credits: 'Based on OpenDMR and its CPS, by VA3BPF, and on the Peperina version, by Pablog5395.',
+        credits: 'Based on OpenDMR and its CPS, by VA3BPF, and on the Peperina version, by LU8HPA (Pablo). Pascal, by HJ6MVV.',
         moreTools: 'More',
         groupRadio: 'Radio',
         groupFirmware: 'Firmware',
@@ -521,7 +521,7 @@ export const LANG = {
         langDeleteAsk: 'Delete {name} from the radio?',
         // The themes page
         themes: 'Themes',
-        themesIntro: 'The radio\'s colours. Recolour a built-in theme or hide it from the menu, or make your own (8 at most). Write to the radio, then choose it in Options -> Display options -> Theme. The preview is the screen as the radio draws it. Auto uses the first light theme by day and the first dark one by night: yours before the built-in ones, Peperina last, never a hidden one.',
+        themesIntro: 'The radio\'s colours. Recolour a built-in theme or hide it from the menu, or make your own (8 at most). Write to the radio, then choose it in Options -> Display options -> Theme. The preview is the screen as the radio draws it. Auto uses the first light theme by day and the first dark one by night: yours before the built-in ones, then Pascal Día and Pascal Noche, never a hidden one.',
         themesBuiltin: 'Built-in themes',
         themesMine: 'My themes',
         themesNoneYet: 'None yet: click New theme or Copy as a new theme.',

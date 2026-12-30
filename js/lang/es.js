@@ -7,7 +7,7 @@ export const LANG = {
     texts: {
         title: 'Pascal CPS',
         basedOn: 'basado en OpenDMR',
-        credits: 'Basado en OpenDMR y su CPS, de VA3BPF, y en la versión Peperina, de Pablog5395.',
+        credits: 'Basado en OpenDMR y su CPS, de VA3BPF, y en la versión Peperina, de LU8HPA (Pablo). Pascal, de HJ6MVV.',
         idNxdnTitle: 'IDs NXDN (opcional)',
         idNxdnIntro: 'Para quienes llaman por NXDN: la lista NXDN de RadioID (unos 20.000 ID, 0,2 MB) se escribe junto con los ID DMR, completa (el filtro de países de abajo es solo para DMR). La radio busca a quien llama por NXDN solo en esta lista. Descarga nxdn.csv y ábrelo aquí. Firmware 0.12.9 o posterior.',
         idNxdnDownload: 'Descargar nxdn.csv (radioid.net)',
@@ -521,7 +521,7 @@ export const LANG = {
         langDeleteAsk: '¿Borrar {name} de la radio?',
         // The themes page
         themes: 'Temas',
-        themesIntro: 'Los colores de la radio. Cambia los colores de un tema incorporado u ocúltalo del menú, o crea los tuyos (8 como máximo). Escríbelos en la radio y elige uno en Opciones -> Opc. pantalla -> Tema. La vista previa es la pantalla tal como la dibuja la radio. Auto usa de día el primer tema claro y de noche el primero oscuro: antes los tuyos que los incorporados, Peperina al final y nunca uno oculto.',
+        themesIntro: 'Los colores de la radio. Cambia los colores de un tema incorporado u ocúltalo del menú, o crea los tuyos (8 como máximo). Escríbelos en la radio y elige uno en Opciones -> Opc. pantalla -> Tema. La vista previa es la pantalla tal como la dibuja la radio. Auto usa de día el primer tema claro y de noche el primero oscuro: primero los tuyos y, si no hay, Pascal Día y Pascal Noche; nunca uno oculto.',
         themesBuiltin: 'Temas incorporados',
         themesMine: 'Mis temas',
         themesNoneYet: 'Ninguno aún: pulsa Nuevo tema o Copiar como tema nuevo.',

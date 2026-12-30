@@ -9,7 +9,7 @@ import {app, render} from '../state.js';
 /* ---- themes: the radio's colours ---- */
 
 // The theme being edited ({builtin: id} or {user: id}) and the screen of the preview
-let themePick = {builtin: 0};
+let themePick = {builtin: TH.FIRST};
 let themeScreen = 'vfo';
 const screenCache = new Map(); // 'vfo/dark' -> the frame buffer's bytes
 
@@ -80,7 +80,7 @@ export function viewThemes(main) {
             if (u) {
                 return {pick: themePick, colours: u.colours, dark: u.dark, user: u};
             }
-            themePick = {builtin: 0};
+            themePick = {builtin: TH.FIRST};
         }
         const b = th.builtin[themePick.builtin];
         return {pick: themePick, colours: TH.builtinColours(th, themePick.builtin), dark: b.dark, builtin: b};
@@ -122,7 +122,7 @@ export function viewThemes(main) {
         opts.tag ? el('span', {class: 'tag'}, opts.tag) : null);
         list.replaceChildren(
             el('div', {class: 'group-title'}, t('themesBuiltin')),
-            ...TH.BUILTIN.map((b, id) => row({builtin: id}, builtinName(b), TH.builtinColours(th, id), {
+            ...TH.MENU.map((id) => row({builtin: id}, builtinName(TH.BUILTIN[id]), TH.builtinColours(th, id), {
                 hidden: th.builtin[id].hidden,
                 tag: th.builtin[id].hidden ? t('themeHiddenTag') : (th.builtin[id].colours ? t('themeChangedTag') : null),
             })),
@@ -208,7 +208,7 @@ export function viewThemes(main) {
                 c.user ? iconButton('trash', t('delete'), () => {
                     if (confirm(t('themeDeleteAsk'))) {
                         th.user = th.user.filter((u) => u !== c.user);
-                        themePick = {builtin: 0};
+                        themePick = {builtin: TH.FIRST};
                         changed();
                         draw();
                     }
@@ -230,7 +230,7 @@ export function viewThemes(main) {
                     if (!room()) {
                         return;
                     }
-                    const shown = TH.BUILTIN.filter((b, id) => !th.builtin[id].hidden).length;
+                    const shown = TH.MENU.filter((id) => !th.builtin[id].hidden).length;
                     if (v && shown <= 1 && !th.user.length) {
                         toast(t('themeLastShown'));
                         draw();
@@ -311,7 +311,7 @@ export function viewThemes(main) {
                     return;
                 }
                 app.codeplug.themes = TH.emptyThemes();
-                themePick = {builtin: 0};
+                themePick = {builtin: TH.FIRST};
                 changed();
                 render();
             }, 'ghost'),

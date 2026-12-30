@@ -1,6 +1,6 @@
 // Themes (OpenDMR src/graphics/theme.h, theme.c): 16 colours each, by what they are for. The firmware's built-in
-// themes (themes.c's order: their ids 0 - 6; 6, Peperina, not in
-// every firmware) can be recoloured or hidden; the user's own (ids 0x40 - 0x47) come after
+// themes (themes.c's order: their ids 0 - 8; 6 is
+// retired, 7 and 8, Pascal Noche and Día, not in every firmware) can be recoloured or hidden; the user's own (ids 0x40 - 0x47) come after
 // them in the radio's menu. All in OpenDMR's custom data block "DT" 7: a header (version 1, the number of entries, 2
 // bytes of 0), then entries of 68 bytes: the id, flags (1 dark, 2 hidden, 4 recoloured), 2 bytes of 0, the name (UTF-8,
 // 16 bytes, the user's themes), the 16 colours as R, G, B. The block keeps its size: always 14 entries of room.
@@ -69,11 +69,21 @@ export const BUILTIN = [
     {name: ['High contrast', '高对比', 'Alto contraste'], dark: false,
         colours: [0xFFFFFF, 0x9A9A9A, 0xC8C8C8, 0x3D3D3D, 0x1A1A1A, 0x000000, 0x000000, 0xFFD400,
             0x008A3E, 0xD00000, 0xB86E00, 0xFFFFFF, 0x000000, 0x000000, 0xFFFFFF, 0xFFD400]},
-    // an OpenDMR without it ignores its entry
-    {name: ['Peperina', 'Peperina', 'Peperina'], dark: true,
+    // Peperina's place: no longer in the radio, never read or written
+    {name: ['Peperina', 'Peperina', 'Peperina'], dark: true, retired: true,
         colours: [0x041A14, 0x0C332A, 0x145043, 0x6FA596, 0xA9DCCB, 0xE6FFF8, 0xF2FFFB, 0x18C8B4,
             0x5CEBD9, 0xFF6B6B, 0xFFC145, 0xFFFFFF, 0x041A14, 0x0A2B22, 0xE6FFF8, 0x93C9B8]},
+    // a firmware without the next two ignores their entries
+    {name: ['Pascal Noche', 'Pascal Noche', 'Pascal Noche'], dark: true,
+        colours: [0x214C0B, 0xFFAB66, 0x000000, 0xA3B399, 0xFF9640, 0xE5EAE0, 0xF6F8F3, 0xD65900,
+            0x67D979, 0xFF525A, 0xFFC83D, 0x0E120C, 0x080401, 0x417E1C, 0xF6F8F3, 0xD3DEC9]},
+    {name: ['Pascal Día', 'Pascal Día', 'Pascal Día'], dark: false,
+        colours: [0x8CB168, 0xFFA770, 0x6F9450, 0x2C3625, 0x682500, 0x1E2619, 0x0D120A, 0xF76300,
+            0x116028, 0xA1221A, 0x915100, 0xFFFFFF, 0xFFFFFF, 0x3F7901, 0xF6F8F3, 0xD3DEC9]},
 ];
+export const FIRST = 7; // Pascal Noche: a radio's theme until one is chosen
+// The built-in themes' ids in the radio's menu order (themes.c)
+export const MENU = [7, 8, 0, 1, 2, 3, 4, 5];
 
 function luminance(rgb) {
     const ch = (v) => {
@@ -131,6 +141,9 @@ export function readThemes(bytes) {
         const colours = [];
         for (let c = 0; c < 16; c++) {
             colours.push((e[20 + (3 * c)] << 16) | (e[21 + (3 * c)] << 8) | e[22 + (3 * c)]);
+        }
+        if (BUILTIN[id]?.retired) {
+            continue;
         }
         if (id < BUILTIN.length) {
             t.builtin[id] = {hidden: !!(flags & HIDDEN), dark: (flags & RECOLOURED) ? !!(flags & DARK) : BUILTIN[id].dark,

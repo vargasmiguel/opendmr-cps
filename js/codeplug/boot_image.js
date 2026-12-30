@@ -79,10 +79,10 @@ export function buildDefaultBlock() {
     c.height = BOOT_HEIGHT;
     const ctx = c.getContext('2d');
 
-    ctx.fillStyle = '#07131F';
+    ctx.fillStyle = '#214C0B';
     ctx.fillRect(0, 0, BOOT_WIDTH, BOOT_HEIGHT);
 
-    ctx.fillStyle = '#0EA5E9';
+    ctx.fillStyle = '#FF7300';
     ctx.fillRect(0, 0, BOOT_WIDTH, 4);
     ctx.fillRect(0, BOOT_HEIGHT - 4, BOOT_WIDTH, 4);
 
@@ -91,21 +91,21 @@ export function buildDefaultBlock() {
 
     ctx.beginPath();
     ctx.arc(cx, cy, 55, 0, Math.PI * 2);
-    ctx.fillStyle = '#142638';
+    ctx.fillStyle = '#417E1C';
     ctx.fill();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#38BDF8';
+    ctx.strokeStyle = '#FF9640';
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(cx, cy, 45, 0, Math.PI * 2);
-    ctx.fillStyle = '#07131F';
+    ctx.fillStyle = '#214C0B';
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#0EA5E9';
+    ctx.strokeStyle = '#FF7300';
     ctx.stroke();
 
-    ctx.strokeStyle = '#38BDF8';
+    ctx.strokeStyle = '#FF9640';
     ctx.lineWidth = 2;
     for (const r of [16, 26, 36]) {
         ctx.beginPath();
@@ -123,15 +123,15 @@ export function buildDefaultBlock() {
     ctx.font = 'bold 28px Arial, sans-serif';
     ctx.fillText('Pascal', cx, 222);
 
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#D3DEC9';
     ctx.font = '14px Arial, sans-serif';
     ctx.fillText('Open Firmware', cx, 248);
 
-    ctx.fillStyle = '#38BDF8';
+    ctx.fillStyle = '#FF9640';
     ctx.font = 'bold 13px Arial, sans-serif';
     ctx.fillText('DM-32UV', cx, 278);
 
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#D3DEC9';
     ctx.font = '11px Arial, sans-serif';
     ctx.fillText('VA3BPF - LU8HPA - HJ6MVV', cx, 304);
 

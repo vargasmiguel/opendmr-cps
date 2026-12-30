@@ -1,10 +1,16 @@
-// The Peperina theme (id 6) in the themes block (js/codeplug/themes.js): shown by default, hidden and read back, the
-// radio's own entry kept, and never more entries than the block has room for.
+// Pascal Noche (id 7) in the themes block (js/codeplug/themes.js): shown by default, hidden and read back, the radio's
+// own entry kept, and never more entries than the block has room for. Peperina's (id 6) is not read nor written.
 import assert from 'node:assert/strict';
 import * as TH from '../../../js/codeplug/themes.js';
 
-const PEPERINA = 6;
-assert.equal(TH.BUILTIN[PEPERINA].name[0], 'Peperina');
+const NOCHE = 7;
+const DIA = 8;
+assert.equal(TH.BUILTIN[NOCHE].name[0], 'Pascal Noche');
+assert.equal(TH.BUILTIN[DIA].name[0], 'Pascal Día');
+assert.deepEqual([...TH.MENU].sort(), [0, 1, 2, 3, 4, 5, NOCHE, DIA]);
+for (const id of [NOCHE, DIA]) {
+    assert.deepEqual(TH.lowContrast(TH.BUILTIN[id].colours), []);
+}
 for (const b of TH.BUILTIN) {
     assert.equal(b.colours.length, TH.ROLES.length, b.name[0]);
 }
@@ -12,18 +18,18 @@ for (const b of TH.BUILTIN) {
 // Hidden: one entry, as src/graphics/theme.c reads and writes it
 let t = TH.emptyThemes();
 assert.ok(TH.isDefault(t));
-t.builtin[PEPERINA].hidden = true;
+t.builtin[NOCHE].hidden = true;
 assert.ok(!TH.isDefault(t));
 let bytes = TH.writeThemes(t);
 assert.equal(bytes.length, 956);
-assert.deepEqual([...bytes.subarray(0, 6)], [1, 1, 0, 0, PEPERINA, 2]);
-assert.deepEqual([...bytes.subarray(24, 27)], [0x04, 0x1A, 0x14]);
+assert.deepEqual([...bytes.subarray(0, 6)], [1, 1, 0, 0, NOCHE, 2]);
+assert.deepEqual([...bytes.subarray(24, 27)], [0x21, 0x4C, 0x0B]);
 t = TH.readThemes(bytes);
-assert.ok(t.builtin[PEPERINA].hidden);
-assert.equal(t.builtin[PEPERINA].colours, null);
+assert.ok(t.builtin[NOCHE].hidden);
+assert.equal(t.builtin[NOCHE].colours, null);
 
 // Shown again here: no entry left in the block
-t.builtin[PEPERINA].hidden = false;
+t.builtin[NOCHE].hidden = false;
 assert.ok(TH.isDefault(t));
 assert.deepEqual([...TH.writeThemes(t).subarray(0, 5)], [1, 0, 0, 0, 0]);
 
@@ -40,12 +46,23 @@ for (let id = 0; id < 6; id++) {
     assert.ok(TH.hasRoom(t, id));
     t.builtin[id].hidden = true;
 }
-assert.ok(!TH.hasRoom(t, PEPERINA));
+assert.ok(!TH.hasRoom(t, NOCHE));
 assert.ok(TH.hasRoom(t, 0));
 assert.equal(TH.readThemes(TH.writeThemes(t)).user.length, 8);
 t.user.pop();
-assert.ok(TH.hasRoom(t, PEPERINA));
-t.builtin[PEPERINA].hidden = true;
+assert.ok(TH.hasRoom(t, NOCHE));
+t.builtin[NOCHE].hidden = true;
 assert.equal(TH.freeUserId(t), null);
+
+// Peperina hidden or recoloured in an earlier package: its entry is dropped, the user's theme beside it stays
+t = TH.emptyThemes();
+t.user.push({id: TH.freeUserId(t), name: 'Mine', dark: true, colours: [...TH.BUILTIN[0].colours]});
+t.builtin[0].hidden = true;
+bytes = TH.writeThemes(t);
+bytes[4] = 6;
+t = TH.readThemes(bytes);
+assert.ok(t.builtin.every((b) => !b.hidden && !b.colours));
+assert.equal(t.user[0].name, 'Mine');
+assert.equal(TH.writeThemes(t)[1], 1);
 
 console.log('themes: ok');

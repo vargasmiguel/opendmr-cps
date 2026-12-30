@@ -1,5 +1,13 @@
 # Changelog / 版本记录
 
+## 0.18.0-pascal
+
+- New colours on every page: military green with orange details, light and dark (dark until another is chosen). Red is
+  only for errors and what can't be undone. The name in Saira Stencil One; the dog's collar is military green.
+- **Themes** page: **Pascal Noche** and **Pascal Día** (ids 7 and 8), first in the radio's menu, take the place of
+  Peperina (id 6), which is no longer read or written. The user's themes stay as they are.
+- Credits by callsign: VA3BPF, LU8HPA and HJ6MVV.
+
 ## 0.17.1-pascal
 
 - **Add-ons** page: the result and the question before installing name the add-ons as the list does.
