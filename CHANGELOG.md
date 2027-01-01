@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0-pascal
+
+- **SSTV** page, from VA3BPF's OpenDMR CPS: open a picture, choose the mode and write it to the radio as the image to send;
+  list the received images, read one or all and save them as PNG. Needs the SSTV add-on in the radio.
+- Here the images end where the installed add-ons begin: PD290 is not offered for the image to send, as it would be written
+  over them.
+
 ## 0.21.0-pascal
 
 - **Add-ons**, **Flasher** and **Languages** pages: the last published version is downloaded by itself when one of them is

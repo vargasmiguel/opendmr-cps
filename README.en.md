@@ -11,7 +11,7 @@ install: it programs the channels, installs the firmware and its add-ons, and ba
 It is HJ6MVV's version of [OpenDMR CPS](https://github.com/va3bpf/opendmr-cps), by VA3BPF. It also builds on the Peperina
 version, by LU8HPA (Pablo). Pascal is the Boston terrier it is named after.
 
-Current version: **0.21.0-pascal** ([changelog](CHANGELOG.md)).
+Current version: **0.22.0-pascal** ([changelog](CHANGELOG.md)).
 
 ## Use
 
@@ -33,6 +33,8 @@ Current version: **0.21.0-pascal** ([changelog](CHANGELOG.md)).
 - **Satellites**: tick one to put it in the radio. The orbits are fetched by themselves (AMSAT or CelesTrak).
 - **DMR IDs**: radioid.net's database, by country, to see callers' callsigns and names.
 - **Messages**: edit the quick texts, and read, delete or export the inbox and the outbox.
+- **SSTV**: puts your own picture in the radio to send it, and saves the received ones on the computer. Needs the SSTV
+  add-on.
 - **CSV**: import and export in the OpenGD77 CPS's format ([how](docs/csv.en.md)).
 - **Languages**: write Spanish to the radio for its menus. It comes with the package.
 - Interface in English and Spanish, light or dark.

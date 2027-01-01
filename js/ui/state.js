@@ -135,7 +135,7 @@ export function setConnected(on) {
         render();
         return;
     }
-    if (app.tab === 'dmrIds' || app.tab === 'debug' || app.tab === 'languages' || app.tab === 'flasher' || app.tab === 'addons') { // their buttons and "not connected" follow the link (debug: its status)
+    if (app.tab === 'dmrIds' || app.tab === 'sstv' || app.tab === 'debug' || app.tab === 'languages' || app.tab === 'flasher' || app.tab === 'addons') { // their buttons and "not connected" follow the link (debug: its status)
         render();
     }
 }

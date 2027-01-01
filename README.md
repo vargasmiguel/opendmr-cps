@@ -11,7 +11,7 @@ los canales, instala el firmware y los complementos, y hace la copia de segurida
 Es la versión de HJ6MVV de [OpenDMR CPS](https://github.com/va3bpf/opendmr-cps), de VA3BPF. También parte de la versión
 Peperina, de LU8HPA (Pablo). Pascal es el Boston terrier que le da nombre.
 
-Versión actual: **0.21.0-pascal** ([cambios, en inglés](CHANGELOG.md)).
+Versión actual: **0.22.0-pascal** ([cambios, en inglés](CHANGELOG.md)).
 
 ## Cómo se usa
 
@@ -34,6 +34,8 @@ Versión actual: **0.21.0-pascal** ([cambios, en inglés](CHANGELOG.md)).
 - **Satélites**: marca uno para llevarlo en la radio. Las órbitas se descargan solas (AMSAT o CelesTrak).
 - **IDs DMR**: la base de datos de radioid.net, por países, para ver el indicativo y el nombre de quien llama.
 - **Mensajes**: edita los textos rápidos y lee, borra o exporta los recibidos y los enviados.
+- **SSTV**: carga en la radio tu propia imagen para enviarla y guarda en el computador las recibidas. Necesita el
+  complemento SSTV.
 - **CSV**: importa y exporta en el formato del CPS de OpenGD77 ([cómo](docs/csv.md)).
 - **Idiomas**: escribe en la radio el español para sus menús. Viene con el paquete.
 - Interfaz en español e inglés, con aspecto claro u oscuro.
